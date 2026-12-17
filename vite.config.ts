@@ -17,7 +17,27 @@ export default defineConfig(({ mode }) => {
         },
       }),
       react(),
-      nitro({ preset: "vercel" }),
+      nitro({
+        preset: "vercel",
+        // Redirects live here, not in vercel.json: Nitro writes them into the Build Output config Vercel serves.
+        routeRules: {
+          "/**": {
+            headers: {
+              "X-Content-Type-Options": "nosniff",
+              "Referrer-Policy": "strict-origin-when-cross-origin",
+              "X-Frame-Options": "SAMEORIGIN",
+              "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+              "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+            },
+          },
+          "/fonts/**": { headers: { "Cache-Control": "public, max-age=31536000, immutable" } },
+          "/privacy": { redirect: { to: "/privacy-policy", status: 308 } },
+          "/solutions": { redirect: { to: "/#what-we-do", status: 308 } },
+          "/about": { redirect: { to: "/#about", status: 308 } },
+          "/how-it-works": { redirect: { to: "/#how-it-works", status: 308 } },
+          "/work": { redirect: { to: "/", status: 308 } },
+        },
+      }),
     ],
     resolve: {
       tsconfigPaths: true,

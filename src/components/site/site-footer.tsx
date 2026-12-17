@@ -3,35 +3,48 @@ import { ArrowUpRight } from "lucide-react";
 import { Logo } from "./logo";
 import { trackEvent } from "@/lib/analytics";
 import { siteConfig } from "@/lib/seo";
-import { SOLUTION_AREAS } from "@/lib/site";
+import { NAV_LINKS, SOLUTION_AREAS } from "@/lib/site";
+
+const linkClass = "link-draw text-ink-foreground/90 hover:text-ink-foreground";
 
 export function SiteFooter() {
   return (
     <footer className="bg-ink text-ink-foreground">
       <div className="page-container pt-16 pb-10 sm:pt-20">
-        <div className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="sm:col-span-2 lg:col-span-4">
             <Link to="/" aria-label="OperantScale home" className="inline-block">
-              <span className="block brightness-0 invert">
-                <Logo />
-              </span>
+              <Logo className="-ml-3 h-16 brightness-0 invert" />
             </Link>
-            <p className="mt-6 max-w-[30rem] text-[0.9375rem] leading-7 text-ink-muted">
-              Websites, booking systems and marketing for automotive detailing businesses. We work
-              remotely, so where you are is rarely a barrier.
+            <p className="mt-5 max-w-[26rem] text-[0.9375rem] leading-7 text-ink-muted">
+              Websites, booking systems, automation and marketing for automotive detailing
+              businesses. We work remotely with detailers in different countries.
             </p>
           </div>
 
+          <nav aria-label="Footer" className="lg:col-span-2">
+            <p className="tech-label text-ink-muted">Company</p>
+            <ul className="mt-4 space-y-3 text-[0.9375rem]">
+              {NAV_LINKS.map((item) => (
+                <li key={item.label}>
+                  <Link
+                    to={item.to}
+                    {...("hash" in item ? { hash: item.hash } : {})}
+                    className={linkClass}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
           <nav aria-label="Solutions" className="lg:col-span-3">
-            <p className="text-sm text-ink-muted">Solutions</p>
+            <p className="tech-label text-ink-muted">Solutions</p>
             <ul className="mt-4 space-y-3 text-[0.9375rem]">
               {SOLUTION_AREAS.map((area) => (
                 <li key={area.id}>
-                  <Link
-                    to="/solutions"
-                    hash={area.id}
-                    className="text-ink-foreground/90 hover:text-ink-foreground hover:underline hover:underline-offset-4"
-                  >
+                  <Link to="/" hash="what-we-do" className={linkClass}>
                     {area.name}
                   </Link>
                 </li>
@@ -39,36 +52,14 @@ export function SiteFooter() {
             </ul>
           </nav>
 
-          <nav aria-label="Company" className="lg:col-span-2">
-            <p className="text-sm text-ink-muted">Company</p>
-            <ul className="mt-4 space-y-3 text-[0.9375rem]">
-              {(
-                [
-                  ["Work", "/work"],
-                  ["About", "/about"],
-                  ["Contact", "/contact"],
-                ] as const
-              ).map(([label, to]) => (
-                <li key={to}>
-                  <Link
-                    to={to}
-                    className="text-ink-foreground/90 hover:text-ink-foreground hover:underline hover:underline-offset-4"
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="lg:col-span-2">
-            <p className="text-sm text-ink-muted">Get in touch</p>
+          <div className="lg:col-span-3">
+            <p className="tech-label text-ink-muted">Get in touch</p>
             <ul className="mt-4 space-y-3 text-[0.9375rem]">
               <li>
                 <a
                   href={`mailto:${siteConfig.email}`}
                   onClick={() => trackEvent("email_click", { location: "footer" })}
-                  className="break-all text-ink-foreground/90 hover:text-ink-foreground hover:underline hover:underline-offset-4"
+                  className={`${linkClass} break-all`}
                 >
                   {siteConfig.email}
                 </a>
@@ -78,7 +69,7 @@ export function SiteFooter() {
                   href={siteConfig.social.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-ink-foreground/90 hover:text-ink-foreground hover:underline hover:underline-offset-4"
+                  className={`${linkClass} inline-flex items-center gap-1.5`}
                 >
                   Instagram
                   <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -90,13 +81,13 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-16 flex flex-col gap-4 border-t border-ink-border pt-6 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} OperantScale</p>
+          <p>© {new Date().getFullYear()} OperantScale. All rights reserved.</p>
           <div className="flex gap-6">
-            <Link to="/privacy" className="hover:text-ink-foreground">
-              Privacy
+            <Link to="/privacy-policy" className="link-draw hover:text-ink-foreground">
+              Privacy Policy
             </Link>
-            <Link to="/terms" className="hover:text-ink-foreground">
-              Terms
+            <Link to="/terms" className="link-draw hover:text-ink-foreground">
+              Terms and Conditions
             </Link>
           </div>
         </div>

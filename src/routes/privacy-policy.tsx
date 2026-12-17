@@ -1,91 +1,88 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
+import { Breadcrumbs } from "@/components/site/primitives";
 import { trackEvent } from "@/lib/analytics";
-import { getCanonicalUrl, getShareImageMeta } from "@/lib/seo";
+import { getBreadcrumbSchema, jsonLd, pageHead, siteConfig } from "@/lib/seo";
 
-export const Route = createFileRoute("/privacy")({
+export const Route = createFileRoute("/privacy-policy")({
   head: () => ({
-    meta: [
-      { title: "OperantScale Privacy Policy" },
-      {
-        name: "description",
-        content:
-          "Learn how OperantScale handles information submitted through the website and contact form, including collection, use, and retention practices.",
-      },
-      { property: "og:title", content: "OperantScale Privacy Policy" },
-      {
-        property: "og:description",
-        content:
-          "Learn how OperantScale handles information submitted through the website and discovery form.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: getCanonicalUrl("/privacy") },
-      ...getShareImageMeta(),
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "OperantScale Privacy Policy" },
-      {
-        name: "twitter:description",
-        content:
-          "Learn how OperantScale handles information submitted through the website and contact form.",
-      },
-    ],
-    links: [{ rel: "canonical", href: getCanonicalUrl("/privacy") }],
+    ...pageHead({
+      title: "Privacy Policy | OperantScale",
+      description:
+        "How OperantScale handles the information you send through the contact form and how the website measures visits.",
+      path: "/privacy-policy",
+    }),
+    scripts: [jsonLd(getBreadcrumbSchema([{ name: "Privacy Policy", path: "/privacy-policy" }]))],
   }),
   component: PrivacyPage,
 });
 
 function PrivacyPage() {
   return (
-    <div className="min-h-screen">
+    <>
       <SiteHeader />
-      <main className="pt-[4.5rem]">
-        <article className="page-container py-16 sm:py-20 lg:py-24">
-          <div className="mx-auto max-w-2xl">
-            <p className="eyebrow">Legal</p>
-            <h1 className="mt-6 text-4xl font-medium">Privacy</h1>
-            <p className="mt-4 text-sm text-muted-foreground">
-              Last updated {new Date().getFullYear()}
-            </p>
+      <main id="main" className="pt-[4.5rem]">
+        <article className="page-container pt-10 pb-[var(--section-space)] sm:pt-14 lg:pt-20">
+          <Breadcrumbs current="Privacy Policy" />
+          <div className="mt-8 grid gap-10 lg:grid-cols-12">
+            <header className="lg:col-span-4">
+              <h1 className="display-lg">Privacy Policy</h1>
+              <p className="tech-label mt-4">Last updated December 2026</p>
+            </header>
 
-            <div className="mt-12 space-y-10 text-sm leading-relaxed text-muted-foreground">
+            <div className="space-y-10 text-[1.0625rem] leading-relaxed text-muted-foreground lg:col-span-7 lg:col-start-6">
               <section>
-                <h2 className="text-base font-medium text-foreground">Information we collect</h2>
+                <h2 className="text-lg font-medium text-foreground">Information we collect</h2>
                 <p className="mt-3">
-                  We collect the information you submit through the website preview request form:
-                  your name, email address, business name, optional website or social profile, how
-                  customers contact you, and any optional services and service-area details. We do
-                  not sell information and we do not use it for advertising.
+                  When you use the{" "}
+                  <Link to="/contact" className="text-foreground underline underline-offset-4">
+                    contact form
+                  </Link>
+                  , we collect what you choose to send: your name and email address, and, if you add
+                  them, your business name, your website or Instagram profile, the area you'd like
+                  help with and any details you write. We do not sell this information and we do not
+                  use it for advertising.
                 </p>
               </section>
               <section>
-                <h2 className="text-base font-medium text-foreground">How we use it</h2>
+                <h2 className="text-lg font-medium text-foreground">How we use it</h2>
                 <p className="mt-3">
-                  Submitted information is used to review your preview request, respond to you,
-                  prepare a business-specific website concept where appropriate, and maintain a
-                  record of the inquiry. If a working relationship follows, information may help us
-                  scope the agreed website or workflow project.
+                  We use your message to read and reply to your enquiry, to prepare for a call if
+                  you want one, and to keep a record of the conversation. If we go on to work
+                  together, it helps us scope the work we agree in writing.
                 </p>
               </section>
               <section>
-                <h2 className="text-base font-medium text-foreground">Storage and retention</h2>
+                <h2 className="text-lg font-medium text-foreground">Storage and retention</h2>
                 <p className="mt-3">
-                  Submissions are stored in a managed database with access restricted to
-                  OperantScale. We retain them for as long as needed to serve the inquiry or the
-                  engagement, and remove them on request.
+                  Messages are stored in a managed database with access restricted to OperantScale,
+                  and delivered to us by an email service. We keep them for as long as needed to
+                  deal with your enquiry or our work together, and delete them on request.
                 </p>
               </section>
               <section>
-                <h2 className="text-base font-medium text-foreground">Your choices</h2>
+                <h2 className="text-lg font-medium text-foreground">
+                  Spam protection and analytics
+                </h2>
                 <p className="mt-3">
-                  You may request access to, correction of, or deletion of information you submitted
-                  by writing to{" "}
+                  To stop automated spam, the form checks your IP address against recent
+                  submissions. This check is held briefly in memory and not stored with your
+                  message. We use Google Analytics to understand how the website is used, such as
+                  which pages are visited and whether a form was sent. The contents of your message
+                  are never sent to analytics.
+                </p>
+              </section>
+              <section>
+                <h2 className="text-lg font-medium text-foreground">Your choices</h2>
+                <p className="mt-3">
+                  You can ask to see, correct or delete anything you've sent us by writing to{" "}
                   <a
-                    href="mailto:sabeeh@operantscale.com"
+                    href={`mailto:${siteConfig.email}`}
                     onClick={() => trackEvent("email_click", { location: "privacy_page" })}
-                    className="text-foreground underline-offset-4 hover:underline"
+                    className="text-foreground underline underline-offset-4"
                   >
-                    sabeeh@operantscale.com
+                    {siteConfig.email}
                   </a>
                   .
                 </p>
@@ -95,6 +92,6 @@ function PrivacyPage() {
         </article>
       </main>
       <SiteFooter />
-    </div>
+    </>
   );
 }

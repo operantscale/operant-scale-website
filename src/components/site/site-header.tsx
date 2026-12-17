@@ -1,20 +1,78 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Logo } from "./logo";
+import { ArrowDot, buttonClass } from "./primitives";
 import { trackEvent } from "@/lib/analytics";
-import { NAV_LINKS } from "@/lib/site";
+import { NAV_LINKS, type NavLink } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 function trackTalk(location: string) {
   trackEvent("cta_click", { cta_name: "lets_talk", location });
 }
 
+/** Contact is reached through the CTA, so the link row leaves it out on desktop. */
+const DESKTOP_LINKS = NAV_LINKS.filter((item) => item.to !== "/contact");
+
+/** Homepage sections the nav points at, in page order. */
+const SECTION_IDS = NAV_LINKS.flatMap((item) => ("hash" in item ? [item.hash] : []));
+
+const linkBase =
+  "relative z-10 inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-[0.9rem] transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[current=true]:font-medium data-[current=true]:text-foreground lg:px-4";
+
+/** Small blue dot under the link for the current section or page. */
+function ActiveDot() {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-accent opacity-0 transition-opacity group-data-[current=true]/link:opacity-100"
+    />
+  );
+}
+
+/** Which homepage section sits in the middle of the screen; "" above the first one. */
+function useActiveSection(enabled: boolean) {
+  const [active, setActive] = useState("");
+
+  useEffect(() => {
+    setActive("");
+    if (!enabled) return;
+    const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(
+      (el): el is HTMLElement => el !== null,
+    );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    sections.forEach((el) => observer.observe(el));
+    const onScroll = () => {
+      const first = sections[0];
+      if (first && first.getBoundingClientRect().top > window.innerHeight / 2) setActive("");
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [enabled]);
+
+  return active;
+}
+
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [hover, setHover] = useState<{ left: number; width: number } | null>(null);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const section = useActiveSection(pathname === "/");
   const toggleRef = useRef<HTMLButtonElement>(null);
+
+  const isCurrent = (item: NavLink) =>
+    pathname === "/"
+      ? item.to === "/" && ("hash" in item ? item.hash : "") === section
+      : item.to === pathname;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -42,83 +100,132 @@ export function SiteHeader() {
     };
   }, [open]);
 
+  // A soft pill slides to whichever link the pointer is over.
+  const trackHover = (event: PointerEvent<HTMLElement>) => {
+    const el = event.currentTarget;
+    setHover({ left: el.offsetLeft, width: el.offsetWidth });
+  };
+
+  const raised = scrolled || open;
+
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-300",
-        scrolled || open
-          ? "border-border bg-background/95 backdrop-blur-md"
-          : "border-transparent bg-background/70 backdrop-blur-sm",
-      )}
-    >
+    <header className="site-header fixed inset-x-0 top-0 z-50">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:text-background"
       >
         Skip to content
       </a>
-      <div className="page-container flex h-[4.5rem] items-center justify-between gap-6">
-        <Link to="/" aria-label="OperantScale home" className="shrink-0">
-          <Logo />
-        </Link>
-
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-          {NAV_LINKS.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              activeProps={{ "aria-current": "page", className: "text-foreground" }}
-              inactiveProps={{ className: "text-muted-foreground" }}
-              className="relative rounded-full px-4 py-2 text-[0.9375rem] transition-colors hover:text-foreground"
-            >
-              {item.label}
-            </Link>
-          ))}
-          <Link
-            to="/contact"
-            onClick={() => trackTalk("header")}
-            className="ml-3 inline-flex h-10 items-center rounded-full bg-foreground px-5 text-[0.875rem] font-medium text-background transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            Let's Talk
-          </Link>
-        </nav>
-
-        <button
-          ref={toggleRef}
-          type="button"
-          className="-mr-2 inline-flex size-11 items-center justify-center rounded-full text-foreground md:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-navigation"
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((value) => !value)}
+      <div className="page-container flex justify-center pt-3">
+        {/* One floating glass bar, centred; it tightens a little once the page scrolls. */}
+        <div
+          className={cn(
+            "relative flex h-[3.75rem] w-full items-center justify-between gap-3 rounded-full border pr-2 pl-3 backdrop-blur-xl backdrop-saturate-150 transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-[var(--ease-out)] motion-reduce:transition-none",
+            raised
+              ? "max-w-[62rem] border-border/80 bg-background/80 shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_16px_40px_-20px_rgb(11_37_69/0.35),0_2px_6px_-2px_rgb(11_37_69/0.08)]"
+              : "max-w-[70rem] border-border/60 bg-background/60 shadow-[0_1px_0_rgb(255_255_255/0.9)_inset]",
+          )}
         >
-          {open ? <X className="size-5" /> : <Menu className="size-5" />}
-        </button>
+          <Link
+            to="/"
+            aria-label="OperantScale home"
+            className="flex h-full shrink-0 items-center overflow-hidden rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <Logo className="h-[3.3rem]" />
+          </Link>
+
+          <nav
+            aria-label="Primary"
+            onPointerLeave={() => setHover(null)}
+            className="relative hidden items-center md:flex"
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute top-1/2 h-9 -translate-y-1/2 rounded-full bg-muted transition-[left,width,opacity] duration-300 ease-[var(--ease-out)] motion-reduce:transition-none",
+                hover ? "opacity-100" : "opacity-0",
+              )}
+              style={hover ?? undefined}
+            />
+            {DESKTOP_LINKS.map((item) => (
+              <Link
+                key={item.label}
+                to={item.to}
+                {...("hash" in item ? { hash: item.hash } : {})}
+                onPointerEnter={trackHover}
+                data-current={isCurrent(item) || undefined}
+                className={cn(linkBase, "group/link text-muted-foreground")}
+              >
+                {item.label}
+                <ActiveDot />
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <Link
+              to="/contact"
+              onClick={() => trackTalk("header")}
+              className={buttonClass(
+                "primary",
+                true,
+                "hidden min-h-11 pl-5 text-[0.875rem] shadow-[0_8px_20px_-10px_rgb(11_37_69/0.6),0_1px_0_rgb(255_255_255/0.15)_inset] md:inline-flex",
+              )}
+            >
+              Let's Talk
+              <ArrowDot small />
+            </Link>
+            <button
+              ref={toggleRef}
+              type="button"
+              className="inline-flex size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted md:hidden"
+              aria-expanded={open}
+              aria-controls="mobile-navigation"
+              aria-label={open ? "Close menu" : "Open menu"}
+              onClick={() => setOpen((value) => !value)}
+            >
+              {open ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
+          </div>
+        </div>
       </div>
 
       {open && (
-        <div
-          id="mobile-navigation"
-          className="h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-border bg-background md:hidden"
-        >
-          <nav aria-label="Mobile" className="page-container flex flex-col pt-4 pb-10">
-            {[{ label: "Home", to: "/" as const }, ...NAV_LINKS].map((item) => (
+        <div id="mobile-navigation" className="fixed inset-x-0 top-[5rem] bottom-0 md:hidden">
+          <button
+            type="button"
+            aria-label="Close menu"
+            tabIndex={-1}
+            onClick={() => setOpen(false)}
+            className="absolute inset-0 bg-foreground/20 backdrop-blur-sm"
+          />
+          <nav
+            aria-label="Mobile"
+            className="page-container relative mt-2 flex max-h-[calc(100%-1.5rem)] flex-col overflow-y-auto rounded-3xl border border-border bg-background p-3 shadow-[0_30px_60px_-30px_rgb(11_37_69/0.5)]"
+          >
+            {NAV_LINKS.map((item, index) => (
               <Link
-                key={item.to}
+                key={item.label}
                 to={item.to}
-                activeOptions={{ exact: item.to === "/" }}
-                activeProps={{ "aria-current": "page" }}
-                className="flex min-h-16 items-center justify-between border-b border-border text-[1.625rem] font-medium tracking-[-0.02em]"
+                {...("hash" in item ? { hash: item.hash } : {})}
+                // Section links keep the same path, so close the menu by hand.
+                // data-current, not aria-current: Link sets aria-current="page" itself for every "/" link.
+                onClick={() => setOpen(false)}
+                data-current={isCurrent(item) || undefined}
+                style={{ animationDelay: `${index * 40}ms` }}
+                className="hero-rise flex min-h-14 items-center justify-between rounded-2xl px-4 text-[1.25rem] font-medium tracking-[-0.02em] transition-colors hover:bg-muted data-[current=true]:bg-muted data-[current=true]:text-accent"
               >
                 {item.label}
+                <ArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground" />
               </Link>
             ))}
             <Link
               to="/contact"
               onClick={() => trackTalk("mobile_menu")}
-              className="mt-8 inline-flex min-h-13 items-center justify-center rounded-full bg-accent px-6 text-base font-medium text-accent-foreground"
+              className={buttonClass("primary", true, "mt-3 min-h-13 justify-between text-base")}
             >
-              Let's Talk About Your Business
+              Discuss Your Business
+              <ArrowDot />
             </Link>
           </nav>
         </div>

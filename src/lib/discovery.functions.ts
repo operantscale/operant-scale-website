@@ -1,83 +1,140 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 import { sendAdminNotification, sendUserConfirmation } from "./email-service";
+import { CONTACT_TOPICS } from "./site";
+import { isRateLimited, MIN_FILL_TIME_MS } from "./spam";
+
+/* ------------------------------------------------------------------ */
+/* Input cleaning                                                      */
+/* ------------------------------------------------------------------ */
+
+// Control characters (except tab and line breaks) never belong in a form field.
+const CONTROL_CHARACTERS =
+  // eslint-disable-next-line no-control-regex -- matching control characters is the point
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200F\u2028\u2029\uFEFF]/g;
+
+const cleanLine = (value: string) =>
+  value.replace(CONTROL_CHARACTERS, "").replace(/\s+/g, " ").trim();
+
+const cleanText = (value: string) =>
+  value
+    .replace(CONTROL_CHARACTERS, "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+const PROFILE_ERROR =
+  "Enter a website like mydetailing.com or an Instagram handle like @mydetailing";
+
+/**
+ * Accepts a full URL, a bare domain ("mydetailing.com"), an Instagram handle
+ * ("@mydetailing") or "instagram.com/mydetailing" and returns an https URL.
+ * Returns null for anything that does not look like a real address.
+ */
+export function normaliseProfile(input: string): string | null {
+  const value = input.trim();
+  if (!value) return null;
+
+  const handle = /^@([A-Za-z0-9._]{1,30})$/.exec(value);
+  if (handle) return `https://www.instagram.com/${handle[1]}/`;
+
+  if (/\s/.test(value)) return null;
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`;
+
+  let url: URL;
+  try {
+    url = new URL(withScheme);
+  } catch {
+    return null;
+  }
+
+  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+  if (url.username || url.password) return null;
+  // A real public host: labels of letters, digits and hyphens, ending in a 2+ letter TLD.
+  if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(url.hostname)) return null;
+  return url.toString();
+}
+
+/* ------------------------------------------------------------------ */
+/* Schema (shared by the browser and the server)                       */
+/* ------------------------------------------------------------------ */
+
+const line = (max: number, tooLong: string) =>
+  z.string().default("").transform(cleanLine).pipe(z.string().max(max, tooLong));
 
 export const discoverySchema = z.object({
-  fullName: z.string().trim().min(2, "Please enter your full name").max(100, "Name is too long"),
+  fullName: z
+    .string()
+    .default("")
+    .transform(cleanLine)
+    .pipe(
+      z
+        .string()
+        .min(1, "Please enter your name")
+        .min(2, "Please enter your full name")
+        .max(100, "Please keep your name under 100 characters"),
+    ),
   workEmail: z
     .string()
-    .trim()
-    .email("Please enter a valid email address")
-    .max(255, "Email is too long"),
-  shopName: z
-    .string()
-    .trim()
-    .min(2, "Please enter your shop name")
-    .max(150, "Shop name is too long"),
-  role: z.string().trim().max(100, "Role is too long").optional().or(z.literal("")),
-  phone: z
-    .string()
-    .trim()
-    .max(40, "Phone number is too long")
-    .refine((value) => !value || /^[+()\d\s.-]{7,}$/.test(value), "Enter a valid phone number")
-    .optional()
-    .or(z.literal("")),
-  mainChallenge: z
-    .string()
-    .trim()
-    .max(120, "Please choose a shorter option")
-    .optional()
-    .or(z.literal("")),
-  shopWebsite: z
-    .string()
-    .trim()
-    .max(200, "Website or social profile URL is too long")
-    .refine((value) => {
-      if (!value) return true;
-      try {
-        return ["http:", "https:"].includes(new URL(value).protocol);
-      } catch {
-        return false;
-      }
-    }, "Enter a valid website or social profile URL")
-    .optional()
-    .or(z.literal("")),
-  packageInterest: z
-    .string()
-    .trim()
-    .max(120, "Project interest is too long")
-    .optional()
-    .or(z.literal("")),
-  currentContactMethod: z.string().min(1, "Choose how customers contact you"),
-  servicesAndArea: z
-    .string()
-    .trim()
-    .max(1000, "Please keep this under 1000 characters")
-    .optional()
-    .or(z.literal("")),
+    .default("")
+    .transform(cleanLine)
+    .pipe(
+      z
+        .string()
+        .min(1, "Please enter your email address")
+        .max(254, "That email address is too long")
+        .email("Enter an email address like name@example.com"),
+    ),
+  businessName: line(150, "Please keep the business name under 150 characters"),
+  profile: line(200, "Please keep the address under 200 characters").transform((value, ctx) => {
+    if (!value) return "";
+    const url = normaliseProfile(value);
+    if (!url) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: PROFILE_ERROR });
+      return z.NEVER;
+    }
+    return url;
+  }),
+  // Several topics may be picked; stored and emailed as one comma-separated line.
+  helpTopic: z
+    .array(z.enum(CONTACT_TOPICS), {
+      errorMap: () => ({ message: "Please choose from the options shown" }),
+    })
+    .max(CONTACT_TOPICS.length)
+    .default([])
+    .transform((topics) => [...new Set(topics)].join(", ") || "Not Sure Yet"),
   additionalContext: z
     .string()
-    .trim()
-    .max(2000, "Additional context is too long")
-    .optional()
-    .or(z.literal("")),
+    .default("")
+    .transform(cleanText)
+    .pipe(z.string().max(2000, "Please keep this under 2,000 characters")),
+  /** Honeypot: hidden from people, so anything typed here came from a bot. */
+  company_url_confirm: z.string().max(500).default(""),
+  /** Milliseconds between the form appearing and being sent. */
+  elapsedMs: z.number().int().nonnegative().max(1e10),
 });
 
-export type DiscoveryInput = z.infer<typeof discoverySchema>;
+export type DiscoveryFormInput = z.input<typeof discoverySchema>;
+export type DiscoveryInput = z.output<typeof discoverySchema>;
 export type DiscoverySubmissionResult = { ok: true; emailDeliverySucceeded: boolean };
 
-function buildAdditionalContext(data: DiscoveryInput): string {
-  const entries = [
-    data.phone ? `Phone: ${data.phone}` : undefined,
-    data.mainChallenge ? `Biggest challenge: ${data.mainChallenge}` : undefined,
-    data.packageInterest ? `Package interest: ${data.packageInterest}` : undefined,
-    data.servicesAndArea ? `Services and service area: ${data.servicesAndArea}` : undefined,
-    data.additionalContext ? `Additional context: ${data.additionalContext}` : undefined,
-  ].filter(Boolean) as string[];
+/**
+ * The only messages the server ever sends to visitors. The page shows one of
+ * these, or its own generic message for anything else.
+ */
+export const SUBMISSION_MESSAGES = {
+  generic: "We couldn't send your message just now. Please try again.",
+  tooFast: "That was quicker than we expected. Please wait a few seconds and send it again.",
+  rateLimited: "We've received several messages from you in a short time. Please try again later.",
+} as const;
 
-  return entries.join("\n\n");
-}
+class VisitorError extends Error {}
+
+/* ------------------------------------------------------------------ */
+/* Storage                                                             */
+/* ------------------------------------------------------------------ */
 
 function getRequiredEnv(name: string): string {
   const value = process.env[name]?.trim();
@@ -113,19 +170,20 @@ async function insertDiscoveryRequest(data: DiscoveryInput): Promise<void> {
         "Content-Type": "application/json",
         Prefer: "return=minimal",
       },
+      // Column names predate the current form; the migration is unchanged.
       body: JSON.stringify({
         full_name: data.fullName,
         work_email: data.workEmail,
-        agency_name: data.shopName,
-        role: data.role || null,
-        agency_website: data.shopWebsite || null,
-        primary_challenge: data.currentContactMethod,
-        additional_context: buildAdditionalContext(data) || null,
+        agency_name: data.businessName || "Not provided",
+        role: null,
+        agency_website: data.profile || null,
+        primary_challenge: data.helpTopic,
+        additional_context: data.additionalContext || null,
       }),
     });
   } catch (error) {
     console.error("Supabase network error:", error);
-    throw new Error("Unable to connect to the database. Please try again.");
+    throw new VisitorError(SUBMISSION_MESSAGES.generic);
   }
 
   if (!response.ok) {
@@ -133,14 +191,27 @@ async function insertDiscoveryRequest(data: DiscoveryInput): Promise<void> {
       status: response.status,
       details: await response.text().catch(() => ""),
     });
-    throw new Error("We couldn't save your request. Please try again.");
+    throw new VisitorError(SUBMISSION_MESSAGES.generic);
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Server function                                                     */
+/* ------------------------------------------------------------------ */
+
 export const submitDiscoveryRequest = createServerFn({ method: "POST" })
   .validator(discoverySchema)
-  .handler(async ({ data }) => {
+  .handler(async ({ data }): Promise<DiscoverySubmissionResult> => {
     try {
+      // Bots fill every field. Pretend it worked so they do not adapt, but store and send nothing.
+      if (data.company_url_confirm) return { ok: true, emailDeliverySucceeded: false };
+
+      if (data.elapsedMs < MIN_FILL_TIME_MS) throw new VisitorError(SUBMISSION_MESSAGES.tooFast);
+
+      // Vercel sets X-Forwarded-For itself, so it is safe to read here.
+      if (isRateLimited(getRequestIP({ xForwardedFor: true }) ?? "unknown"))
+        throw new VisitorError(SUBMISSION_MESSAGES.rateLimited);
+
       loadLocalEnvironment();
       getRequiredEnv("SUPABASE_URL");
       getRequiredEnv("SUPABASE_SERVICE_ROLE_KEY");
@@ -152,12 +223,10 @@ export const submitDiscoveryRequest = createServerFn({ method: "POST" })
       const emailData = {
         fullName: data.fullName,
         workEmail: data.workEmail,
-        shopName: data.shopName,
-        role: data.role || undefined,
-        shopWebsite: data.shopWebsite || undefined,
-        packageInterest: data.packageInterest || undefined,
-        primaryChallenge: data.currentContactMethod,
-        additionalContext: buildAdditionalContext(data) || undefined,
+        businessName: data.businessName || undefined,
+        profileUrl: data.profile || undefined,
+        helpTopic: data.helpTopic,
+        additionalContext: data.additionalContext || undefined,
         submittedAt: new Date(),
       };
 
@@ -167,19 +236,18 @@ export const submitDiscoveryRequest = createServerFn({ method: "POST" })
 
       const userEmailResult = await sendUserConfirmation(emailData);
       if (!userEmailResult.success)
-        console.error("Prospect confirmation failed after saving request:", userEmailResult.error);
+        console.error("Confirmation email failed after saving request:", userEmailResult.error);
 
       return {
         ok: true,
         // This anonymous status lets the client count a completed conversion
         // without ever sending lead data to Google Analytics.
         emailDeliverySucceeded: adminEmailResult.success && userEmailResult.success,
-      } satisfies DiscoverySubmissionResult;
+      };
     } catch (error) {
-      console.error("Discovery submission failed:", error);
-      // Never expose configuration details (such as missing variable names) to visitors.
-      if (error instanceof Error && !error.message.startsWith("Missing required environment"))
-        throw error;
-      throw new Error("We couldn't submit your request. Please try again.");
+      // Only our own visitor-safe messages leave the server; never config or database details.
+      if (error instanceof VisitorError) throw new Error(error.message);
+      console.error("Enquiry submission failed:", error);
+      throw new Error(SUBMISSION_MESSAGES.generic);
     }
   });

@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
-import type { ReactNode } from "react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import type { CSSProperties, PointerEvent, ReactNode } from "react";
+import { BlurWords } from "@/components/site/reveal";
+import { useRevealState } from "@/lib/use-reveal-state";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
@@ -9,16 +11,16 @@ import { cn } from "@/lib/utils";
 /* ------------------------------------------------------------------ */
 
 /** Every route in the site. Links are type-checked against this list. */
-export type SitePath = "/" | "/solutions" | "/work" | "/about" | "/contact" | "/privacy" | "/terms";
+export type SitePath = "/" | "/contact" | "/privacy-policy" | "/terms";
 
 type ButtonVariant = "primary" | "secondary" | "inverse" | "ghost-inverse";
 
 const buttonBase =
-  "inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-6 text-[0.9375rem] font-medium transition-[background-color,color,border-color,transform] duration-200 ease-out active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2";
+  "press group/button inline-flex min-h-12 items-center justify-center gap-3 rounded-full text-[0.9375rem] font-medium focus-visible:outline-2 focus-visible:outline-offset-2";
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  // Blue is the action colour: one primary button per view.
-  primary: "bg-accent text-accent-foreground hover:bg-[#0052cc] focus-visible:outline-ring",
+  // Navy pill with a blue arrow dot: the one main action in a view.
+  primary: "bg-foreground text-background hover:bg-[#143765] focus-visible:outline-ring",
   secondary:
     "border border-border bg-transparent text-foreground hover:border-foreground focus-visible:outline-ring",
   inverse:
@@ -26,6 +28,28 @@ const buttonVariants: Record<ButtonVariant, string> = {
   "ghost-inverse":
     "border border-ink-border text-ink-foreground hover:border-ink-foreground focus-visible:outline-[var(--brand-blue-soft)]",
 };
+
+/** Class list for a pill button. With an arrow the right padding tightens around the dot. */
+export function buttonClass(variant: ButtonVariant = "primary", arrow = false, className?: string) {
+  return cn(buttonBase, buttonVariants[variant], arrow ? "pr-1.5 pl-6" : "px-6", className);
+}
+
+/** Blue circle with an arrow, used inside pill buttons. On hover the arrow swaps (see .arrow-swap). */
+export function ArrowDot({ small = false }: { small?: boolean }) {
+  const icon = small ? "size-3.5" : "size-4";
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "arrow-swap inline-flex shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground",
+        small ? "size-7" : "size-9",
+      )}
+    >
+      <ArrowUpRight className={icon} />
+      <ArrowUpRight className={icon} />
+    </span>
+  );
+}
 
 type ButtonLinkProps = {
   to: SitePath;
@@ -54,10 +78,10 @@ export function ButtonLink({
       onClick={() => {
         if (track) trackEvent("cta_click", { cta_name: track.name, location: track.location });
       }}
-      className={cn(buttonBase, buttonVariants[variant], arrow && "arrow-link", className)}
+      className={buttonClass(variant, arrow, className)}
     >
       {children}
-      {arrow && <ArrowRight aria-hidden="true" className="size-4" />}
+      {arrow && <ArrowDot />}
     </Link>
   );
 }
@@ -95,85 +119,6 @@ export function TextLink({
 }
 
 /* ------------------------------------------------------------------ */
-/* Device frames for real screenshots                                  */
-/* ------------------------------------------------------------------ */
-
-type FrameImage = {
-  src: string;
-  alt: string;
-  width: number;
-  height: number;
-};
-
-type FrameProps = {
-  image: FrameImage;
-  className?: string;
-  /** Hero images load eagerly with high priority; everything else is lazy. */
-  priority?: boolean;
-  /** Address bar text. */
-  address?: string;
-  /** CSS sizes hint for the image. */
-  sizes?: string;
-};
-
-export function BrowserFrame({ image, className, priority = false, address, sizes }: FrameProps) {
-  return (
-    <figure
-      className={cn(
-        "frame-shadow overflow-hidden rounded-[0.75rem] border border-[#d5dce5] bg-white",
-        className,
-      )}
-    >
-      <div className="flex h-8 items-center gap-3 border-b border-[#e3e8ee] bg-[#f6f7f9] px-3 sm:h-9">
-        <span aria-hidden="true" className="flex gap-1.5">
-          <span className="size-2 rounded-full bg-[#d5dce5]" />
-          <span className="size-2 rounded-full bg-[#d5dce5]" />
-          <span className="size-2 rounded-full bg-[#d5dce5]" />
-        </span>
-        {address && (
-          <span className="mx-auto truncate rounded-md bg-white px-3 py-0.5 font-mono text-[0.6875rem] text-muted-foreground">
-            {address}
-          </span>
-        )}
-      </div>
-      <img
-        src={image.src}
-        alt={image.alt}
-        width={image.width}
-        height={image.height}
-        loading={priority ? "eager" : "lazy"}
-        decoding={priority ? "sync" : "async"}
-        {...(priority ? { fetchPriority: "high" as const } : {})}
-        {...(sizes ? { sizes } : {})}
-        className="block h-auto w-full"
-      />
-    </figure>
-  );
-}
-
-export function PhoneFrame({ image, className, priority = false, sizes }: FrameProps) {
-  return (
-    <figure
-      className={cn(
-        "frame-shadow overflow-hidden rounded-[1.6rem] border-[5px] border-[#0b2545] bg-[#0b2545]",
-        className,
-      )}
-    >
-      <img
-        src={image.src}
-        alt={image.alt}
-        width={image.width}
-        height={image.height}
-        loading={priority ? "eager" : "lazy"}
-        decoding="async"
-        {...(sizes ? { sizes } : {})}
-        className="block h-auto w-full rounded-[1.25rem]"
-      />
-    </figure>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* Page structure                                                      */
 /* ------------------------------------------------------------------ */
 
@@ -196,63 +141,83 @@ export function Breadcrumbs({ current }: { current: string }) {
   );
 }
 
-/** Opening block for inner pages: breadcrumb, H1 and a short introduction. */
-export function PageIntro({
-  current,
-  title,
-  children,
-  aside,
-}: {
-  current: string;
-  title: ReactNode;
-  children?: ReactNode;
-  aside?: ReactNode;
-}) {
-  return (
-    <header className="page-container pt-10 pb-14 sm:pt-14 sm:pb-20 lg:pt-20">
-      <Breadcrumbs current={current} />
-      <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
-        <h1 className="display-xl max-w-[16ch] lg:col-span-7">{title}</h1>
-        {(children || aside) && (
-          <div className="lg:col-span-5 lg:pb-2">
-            {children && <div className="lede max-w-[34rem]">{children}</div>}
-            {aside}
-          </div>
-        )}
-      </div>
-    </header>
-  );
+/** Grid lines that echo the page columns; the brighter copy only shows around the cursor. */
+const CTA_GRID =
+  "pointer-events-none absolute inset-0 [background-image:linear-gradient(to_right,var(--ink-foreground)_1px,transparent_1px)] [background-size:calc(100%/12)_100%]";
+const CURSOR_MASK =
+  "radial-gradient(22rem circle at var(--x, 70%) var(--y, 40%), #000, transparent 70%)";
+
+/** Feeds the pointer position to the panel as --x/--y, without re-rendering. Mouse only. */
+function trackPointer(event: PointerEvent<HTMLDivElement>) {
+  if (event.pointerType !== "mouse") return;
+  const box = event.currentTarget.getBoundingClientRect();
+  event.currentTarget.style.setProperty("--x", `${event.clientX - box.left}px`);
+  event.currentTarget.style.setProperty("--y", `${event.clientY - box.top}px`);
 }
 
 /**
  * The closing conversation prompt used at the end of every page.
- * Deliberately calm: one heading, one sentence, one button.
+ * Deliberately calm: one heading, one sentence, one button. The heading lifts in word by
+ * word, and on desktop a soft light and the column grid follow the cursor.
  */
 export function ClosingCta({
-  title = "A better way to run and grow your detailing business.",
-  body = "Tell us how things work today, what you would like to fix first, and where you want the business to go. We will tell you honestly what we would do, and what we would leave alone.",
+  title = "Ready to build a better digital experience for your detailing business?",
+  body = "Tell us where your business is today and what you want to improve. We'll explore the right approach for your goals.",
   location,
 }: {
   title?: string;
   body?: string;
   location: string;
 }) {
+  const reveal = useRevealState<HTMLDivElement>(0.35);
+  const words = title.split(" ").length;
   return (
-    <section aria-labelledby="closing-cta-title" className="border-t border-border">
-      <div className="page-container grid gap-10 py-[var(--section-space)] lg:grid-cols-12">
-        <h2 id="closing-cta-title" className="display-lg max-w-[18ch] lg:col-span-7">
-          {title}
-        </h2>
-        <div className="lg:col-span-5 lg:pt-3">
-          <p className="lede max-w-[32rem]">{body}</p>
-          <ButtonLink
-            to="/contact"
-            className="mt-8"
-            arrow
-            track={{ name: "lets_talk", location }}
+    <section
+      aria-labelledby="closing-cta-title"
+      className="page-container py-[var(--section-space)]"
+    >
+      <div
+        ref={reveal.ref}
+        data-reveal={reveal.state}
+        onPointerMove={trackPointer}
+        className="group/cta relative overflow-hidden rounded-[1.25rem] bg-ink px-6 py-14 text-ink-foreground sm:px-12 sm:py-20 lg:px-16 lg:py-24"
+      >
+        <div aria-hidden="true" className={cn(CTA_GRID, "opacity-[0.07]")} />
+        <div
+          aria-hidden="true"
+          className={cn(
+            CTA_GRID,
+            "opacity-0 transition-opacity duration-[var(--dur-reveal)] ease-[var(--ease-standard)] group-hover/cta:opacity-25",
+          )}
+          style={{ maskImage: CURSOR_MASK, WebkitMaskImage: CURSOR_MASK }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[var(--dur-reveal)] ease-[var(--ease-standard)] group-hover/cta:opacity-100"
+          style={{
+            background:
+              "radial-gradient(30rem circle at var(--x, 70%) var(--y, 40%), rgb(107 157 245 / 0.16), transparent 70%)",
+          }}
+        />
+        <div className="relative grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-10">
+          <h2 id="closing-cta-title" className="display-lg max-w-[20ch] lg:col-span-7">
+            <BlurWords text={title} start={80} />
+          </h2>
+          <div
+            className="fade-item lg:col-span-5"
+            style={{ "--d": `${200 + words * 55}ms` } as CSSProperties}
           >
-            Let's Talk
-          </ButtonLink>
+            <p className="max-w-[32rem] text-[1.0625rem] leading-relaxed text-ink-muted">{body}</p>
+            <ButtonLink
+              to="/contact"
+              variant="inverse"
+              className="mt-8"
+              arrow
+              track={{ name: "lets_talk", location }}
+            >
+              Let's Talk
+            </ButtonLink>
+          </div>
         </div>
       </div>
     </section>

@@ -1,8 +1,7 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
-  createRootRouteWithContext,
+  createRootRoute,
   useRouter,
   useRouterState,
   HeadContent,
@@ -11,6 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
+import { ArrowRight } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { GOOGLE_ANALYTICS_ID, trackEvent, trackPageView } from "@/lib/analytics";
@@ -22,26 +22,90 @@ import {
   getShareImageMeta,
   siteConfig,
 } from "@/lib/seo";
+import { ButtonLink, buttonClass, type SitePath } from "@/components/site/primitives";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
+
+const RECOVERY_LINKS: { to: SitePath; hash?: string; label: string; note: string }[] = [
+  { to: "/", label: "Home", note: "Start from the top." },
+  {
+    to: "/",
+    hash: "what-we-do",
+    label: "What we do",
+    note: "Websites, booking and marketing for detailers.",
+  },
+  { to: "/", hash: "how-it-works", label: "How it works", note: "How a project runs." },
+  { to: "/contact", label: "Contact", note: "Tell us about your business." },
+];
+
+function RecoveryPage({
+  title,
+  body,
+  actions,
+}: {
+  title: string;
+  body: string;
+  actions: ReactNode;
+}) {
+  return (
+    <>
+      <SiteHeader />
+      <main id="main" className="pt-[4.5rem]">
+        <section className="page-container section-space grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <h1 className="display-lg">{title}</h1>
+            <p className="lede mt-6 max-w-[34rem] text-muted-foreground">{body}</p>
+            <div className="mt-10 flex flex-wrap gap-3">{actions}</div>
+          </div>
+          <nav aria-label="Helpful pages" className="lg:col-span-5 lg:col-start-8">
+            <ul className="border-t border-border">
+              {RECOVERY_LINKS.map((link) => (
+                <li key={link.label} className="border-b border-border">
+                  <Link
+                    to={link.to}
+                    {...(link.hash ? { hash: link.hash } : {})}
+                    className="group flex min-h-16 items-center justify-between gap-6 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <span>
+                      <span className="block font-medium">{link.label}</span>
+                      <span className="block text-sm text-muted-foreground">{link.note}</span>
+                    </span>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </section>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+    <RecoveryPage
+      title="This page isn't here."
+      body="The link may be old or mistyped. The pages listed here will get you where you were going."
+      actions={
+        <>
+          <ButtonLink to="/" track={{ name: "not_found_home", location: "not_found" }} arrow>
+            Back to home
+          </ButtonLink>
+          <ButtonLink
+            to="/contact"
+            variant="secondary"
+            track={{ name: "lets_talk", location: "not_found" }}
           >
-            Go home
-          </Link>
-        </div>
-      </div>
-    </div>
+            Let's Talk
+          </ButtonLink>
+        </>
+      }
+    />
   );
 }
 
@@ -49,41 +113,36 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   console.error(error);
   const router = useRouter();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+    <RecoveryPage
+      title="This page didn't load."
+      body="Something went wrong on our end. Try again. If it keeps happening, the pages listed here still work."
+      actions={
+        <>
           <button
+            type="button"
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className={buttonClass("primary")}
           >
             Try again
           </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
-        </div>
-      </div>
-    </div>
+          <ButtonLink to="/" variant="secondary">
+            Back to home
+          </ButtonLink>
+        </>
+      }
+    />
   );
 }
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#FAF9F7" },
       { title: defaultPageTitle },
       { name: "description", content: defaultPageDescription },
       { name: "robots", content: "index,follow,max-image-preview:large" },
@@ -151,16 +210,14 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
-
   return (
-    <QueryClientProvider client={queryClient}>
+    <>
       <AnalyticsTracker />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <Analytics />
       <SpeedInsights />
-    </QueryClientProvider>
+    </>
   );
 }
 

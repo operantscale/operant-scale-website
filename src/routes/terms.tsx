@@ -1,87 +1,77 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
+import { Breadcrumbs } from "@/components/site/primitives";
 import { trackEvent } from "@/lib/analytics";
-import { getCanonicalUrl, getShareImageMeta } from "@/lib/seo";
+import { getBreadcrumbSchema, jsonLd, pageHead, siteConfig } from "@/lib/seo";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
-    meta: [
-      { title: "OperantScale Terms of Service" },
-      {
-        name: "description",
-        content:
-          "Read the terms governing use of the OperantScale website, contact form, and shared information.",
-      },
-      { property: "og:title", content: "OperantScale Terms of Service" },
-      {
-        property: "og:description",
-        content: "Terms governing use of the OperantScale website and published information.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: getCanonicalUrl("/terms") },
-      ...getShareImageMeta(),
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "OperantScale Terms of Service" },
-      {
-        name: "twitter:description",
-        content:
-          "Read the terms governing use of the OperantScale website and published information.",
-      },
-    ],
-    links: [{ rel: "canonical", href: getCanonicalUrl("/terms") }],
+    ...pageHead({
+      title: "Terms of Use | OperantScale",
+      description: "The terms that apply when you use the OperantScale website and contact form.",
+      path: "/terms",
+    }),
+    scripts: [jsonLd(getBreadcrumbSchema([{ name: "Terms", path: "/terms" }]))],
   }),
   component: TermsPage,
 });
 
 function TermsPage() {
   return (
-    <div className="min-h-screen">
+    <>
       <SiteHeader />
-      <main className="pt-[4.5rem]">
-        <article className="page-container py-16 sm:py-20 lg:py-24">
-          <div className="mx-auto max-w-2xl">
-            <p className="eyebrow">Legal</p>
-            <h1 className="mt-6 text-4xl font-medium">Terms</h1>
-            <p className="mt-4 text-sm text-muted-foreground">
-              Last updated {new Date().getFullYear()}
-            </p>
+      <main id="main" className="pt-[4.5rem]">
+        <article className="page-container pt-10 pb-[var(--section-space)] sm:pt-14 lg:pt-20">
+          <Breadcrumbs current="Terms" />
+          <div className="mt-8 grid gap-10 lg:grid-cols-12">
+            <header className="lg:col-span-4">
+              <h1 className="display-lg">Terms</h1>
+              <p className="tech-label mt-4">Last updated December 2026</p>
+            </header>
 
-            <div className="mt-12 space-y-10 text-sm leading-relaxed text-muted-foreground">
+            <div className="space-y-10 text-[1.0625rem] leading-relaxed text-muted-foreground lg:col-span-7 lg:col-start-6">
               <section>
-                <h2 className="text-base font-medium text-foreground">Use of this website</h2>
+                <h2 className="text-lg font-medium text-foreground">Use of this website</h2>
                 <p className="mt-3">
-                  This website describes OperantScale's detailing websites and inquiry workflows.
-                  Content is provided for general information and does not constitute professional,
-                  legal, or business advice.
+                  This website describes the websites, booking systems and marketing OperantScale
+                  builds for detailing businesses. It is general information and is not
+                  professional, legal or business advice.
                 </p>
               </section>
               <section>
-                <h2 className="text-base font-medium text-foreground">No guaranteed outcomes</h2>
+                <h2 className="text-lg font-medium text-foreground">Demonstrations and examples</h2>
                 <p className="mt-3">
-                  Descriptions of potential improvements are illustrative. Any outcome depends on
-                  the specific company, its systems, its processes, and the scope of work agreed in
-                  writing. Nothing on this website is a guarantee of results.
+                  Product demonstrations on this website, including the lead recovery demo and the
+                  dashboard screens, use sample data. Names, vehicles and messages in them are not
+                  real customers.
                 </p>
               </section>
               <section>
-                <h2 className="text-base font-medium text-foreground">Engagements</h2>
+                <h2 className="text-lg font-medium text-foreground">No guaranteed outcomes</h2>
                 <p className="mt-3">
-                  Submitting a discovery request does not create a contractual relationship. Any
-                  engagement is governed by a separate written agreement between OperantScale and
-                  the client.
+                  Descriptions of what our work can do are illustrative. Results depend on the
+                  business, its market, how it operates and the scope agreed in writing. Nothing on
+                  this website is a guarantee of results.
                 </p>
               </section>
               <section>
-                <h2 className="text-base font-medium text-foreground">Contact</h2>
+                <h2 className="text-lg font-medium text-foreground">Engagements</h2>
+                <p className="mt-3">
+                  Sending a message through the contact form does not create an agreement. Any work
+                  is covered by a separate written agreement between OperantScale and the client.
+                </p>
+              </section>
+              <section>
+                <h2 className="text-lg font-medium text-foreground">Contact</h2>
                 <p className="mt-3">
                   Questions about these terms can be sent to{" "}
                   <a
-                    href="mailto:sabeeh@operantscale.com"
+                    href={`mailto:${siteConfig.email}`}
                     onClick={() => trackEvent("email_click", { location: "terms_page" })}
-                    className="text-foreground underline-offset-4 hover:underline"
+                    className="text-foreground underline underline-offset-4"
                   >
-                    sabeeh@operantscale.com
+                    {siteConfig.email}
                   </a>
                   .
                 </p>
@@ -91,6 +81,6 @@ function TermsPage() {
         </article>
       </main>
       <SiteFooter />
-    </div>
+    </>
   );
 }

@@ -7,13 +7,10 @@ import { Resend } from "resend";
 export interface DiscoveryRequestData {
   fullName: string;
   workEmail: string;
-  shopName: string;
-  role?: string | undefined;
-  shopWebsite?: string | undefined;
-  packageInterest?: string | undefined;
-  monthlyInquiries?: string | undefined;
-  currentSoftware?: string | undefined;
-  primaryChallenge: string;
+  businessName?: string | undefined;
+  /** Normalised website or Instagram URL. */
+  profileUrl?: string | undefined;
+  helpTopic: string;
   additionalContext?: string | undefined;
   submittedAt?: Date;
 }
@@ -28,455 +25,23 @@ export interface EmailResult {
 /* Environment                                                                */
 /* -------------------------------------------------------------------------- */
 
-function getResend(): Resend | null {
-  const apiKey = process.env["RESEND_API_KEY"];
+const ADMIN_EMAIL = "sabeeh@operantscale.com";
 
-  if (!apiKey || !apiKey.trim()) {
+function getResend(): Resend | null {
+  const apiKey = process.env["RESEND_API_KEY"]?.trim();
+  if (!apiKey) {
     console.error("RESEND_API_KEY is not configured.");
     return null;
   }
-
-  return new Resend(apiKey.trim());
-}
-
-function getAdminEmail(): string {
-  return "sabeeh@operantscale.com";
+  return new Resend(apiKey);
 }
 
 function getFromEmail(): string {
-  return process.env["RESEND_FROM_EMAIL"]?.trim() || "noreply@operantscale.com";
+  return process.env["RESEND_FROM_EMAIL"]?.trim() || "OperantScale <noreply@operantscale.com>";
 }
 
 /* -------------------------------------------------------------------------- */
-/* Admin notification                                                         */
-/* -------------------------------------------------------------------------- */
-
-export async function sendAdminNotification(data: DiscoveryRequestData): Promise<EmailResult> {
-  const resend = getResend();
-
-  if (!resend) {
-    return {
-      success: false,
-      error: "RESEND_API_KEY is not configured",
-    };
-  }
-
-  const adminEmail = getAdminEmail();
-  const fromEmail = getFromEmail();
-
-  const adminHtml = `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>New Operational Discovery Request</title>
-
-  <style>
-    body {
-      margin: 0;
-      padding: 0;
-      background: #f7f8fa;
-      font-family:
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
-      line-height: 1.6;
-      color: #333;
-    }
-
-    .container {
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 24px;
-    }
-
-    .header {
-      background: #1f2937;
-      color: #ffffff;
-      padding: 24px;
-      border-radius: 8px;
-      margin-bottom: 24px;
-    }
-
-    .header h1 {
-      margin: 0;
-      font-size: 22px;
-      line-height: 1.3;
-    }
-
-    .field {
-      margin: 18px 0;
-    }
-
-    .label {
-      font-weight: 600;
-      color: #1f2937;
-      margin-bottom: 4px;
-    }
-
-    .value {
-      color: #555555;
-      word-break: break-word;
-    }
-
-    .divider {
-      border-top: 1px solid #e5e7eb;
-      margin: 24px 0;
-    }
-
-    .footer {
-      font-size: 12px;
-      color: #999999;
-      margin-top: 30px;
-    }
-
-    a {
-      color: #2563eb;
-    }
-  </style>
-</head>
-
-<body>
-  <div class="container">
-
-    <div class="header">
-      <h1>New Operational Discovery Request</h1>
-    </div>
-
-    <div class="field">
-      <div class="label">Full Name</div>
-      <div class="value">
-        ${escapeHtml(data.fullName)}
-      </div>
-    </div>
-
-    <div class="field">
-      <div class="label">Work Email</div>
-      <div class="value">
-        <a href="mailto:${escapeHtml(data.workEmail)}">
-          ${escapeHtml(data.workEmail)}
-        </a>
-      </div>
-    </div>
-
-    <div class="field">
-      <div class="label">Shop / Business Name</div>
-      <div class="value">
-        ${escapeHtml(data.shopName)}
-      </div>
-    </div>
-
-    ${
-      data.role
-        ? `
-    <div class="field">
-      <div class="label">Role</div>
-      <div class="value">
-        ${escapeHtml(data.role)}
-      </div>
-    </div>
-    `
-        : ""
-    }
-
-    ${
-      data.shopWebsite
-        ? `
-    <div class="field">
-      <div class="label">Business Website</div>
-      <div class="value">
-        <a
-          href="${escapeHtml(data.shopWebsite)}"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          ${escapeHtml(data.shopWebsite)}
-        </a>
-      </div>
-    </div>
-    `
-        : ""
-    }
-
-    ${
-      data.packageInterest
-        ? `
-    <div class="field">
-      <div class="label">Project Interest</div>
-      <div class="value">
-        ${escapeHtml(data.packageInterest)}
-      </div>
-    </div>
-    `
-        : ""
-    }
-
-    ${
-      data.monthlyInquiries
-        ? `
-    <div class="field">
-      <div class="label">Approx. Monthly Inquiries</div>
-      <div class="value">
-        ${escapeHtml(data.monthlyInquiries)}
-      </div>
-    </div>
-    `
-        : ""
-    }
-
-    ${
-      data.currentSoftware
-        ? `
-    <div class="field">
-      <div class="label">Current Booking / CRM Software</div>
-      <div class="value">
-        ${escapeHtml(data.currentSoftware)}
-      </div>
-    </div>
-    `
-        : ""
-    }
-
-    <div class="field">
-      <div class="label">How Customers Currently Contact You</div>
-      <div class="value">
-        ${escapeHtml(data.primaryChallenge).replace(/\n/g, "<br>")}
-      </div>
-    </div>
-
-    ${
-      data.additionalContext
-        ? `
-    <div class="field">
-      <div class="label">Additional Context</div>
-      <div class="value">
-        ${escapeHtml(data.additionalContext).replace(/\n/g, "<br>")}
-      </div>
-    </div>
-    `
-        : ""
-    }
-
-    <div class="divider"></div>
-
-    <div class="field">
-      <div class="label">Submission Date/Time</div>
-      <div class="value">${escapeHtml((data.submittedAt ?? new Date()).toISOString())}</div>
-    </div>
-
-    <div class="footer">
-      This inquiry was submitted via operantscale.com.
-    </div>
-
-  </div>
-</body>
-</html>
-`;
-
-  try {
-    const { data: result, error } = await resend.emails.send({
-      from: fromEmail,
-      to: adminEmail,
-      subject: `New Detailing Lead Recovery Inquiry — ${data.shopName}`,
-      html: adminHtml,
-    });
-
-    if (error) {
-      console.error("Resend admin email error:", error);
-
-      return {
-        success: false,
-        error,
-      };
-    }
-
-    console.log("Admin notification sent:", result?.id);
-
-    return {
-      success: true,
-      messageId: result?.id,
-    };
-  } catch (error) {
-    console.error("Unexpected admin email error:", error);
-
-    return {
-      success: false,
-      error,
-    };
-  }
-}
-
-/* -------------------------------------------------------------------------- */
-/* User confirmation                                                          */
-/* -------------------------------------------------------------------------- */
-
-export async function sendUserConfirmation(data: DiscoveryRequestData): Promise<EmailResult> {
-  const resend = getResend();
-
-  if (!resend) {
-    return {
-      success: false,
-      error: "RESEND_API_KEY is not configured",
-    };
-  }
-
-  const fromEmail = getFromEmail();
-
-  const userHtml = `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
-  <title>Your OperantScale Discovery Request</title>
-
-  <style>
-    body {
-      margin: 0;
-      padding: 0;
-      background: #f7f8fa;
-      font-family:
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
-      line-height: 1.6;
-      color: #333;
-    }
-
-    .container {
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 24px;
-    }
-
-    .header {
-      background: oklch(0.235 0.038 261);
-      color: white;
-      padding: 24px;
-      border-radius: 8px;
-      margin-bottom: 24px;
-    }
-
-    .header h1 {
-      margin: 0;
-      font-size: 22px;
-    }
-
-    .content {
-      color: #555555;
-    }
-
-    .content p {
-      margin: 16px 0;
-    }
-
-    .footer {
-      font-size: 12px;
-      color: #999999;
-      margin-top: 30px;
-      border-top: 1px solid #eeeeee;
-      padding-top: 20px;
-    }
-
-    a {
-      color: #2563eb;
-    }
-  </style>
-</head>
-
-<body>
-  <div class="container">
-
-    <div class="header">
-      <h1>Thank you for reaching out!</h1>
-    </div>
-
-    <div class="content">
-
-      <p>
-        Hello ${escapeHtml(data.fullName.split(/\s+/)[0] || data.fullName)},
-      </p>
-
-      <p>
-        Thank you for reaching out to OperantScale.
-        We've received your information and will review the operational
-        challenges you've shared.
-      </p>
-
-      <p>
-        We'll be in touch regarding the next steps.
-      </p>
-
-      <p>
-        Regards,
-      </p>
-
-      <p>
-        <strong>OperantScale</strong><br>
-        Detailing Lead Recovery &amp; Booking Systems
-      </p>
-
-    </div>
-
-    <div class="footer">
-      <p>
-        © 2026 OperantScale. All rights reserved.
-      </p>
-
-      <p>
-        <a href="https://operantscale.com">
-          operantscale.com
-        </a>
-      </p>
-    </div>
-
-  </div>
-</body>
-</html>
-`;
-
-  try {
-    const { data: result, error } = await resend.emails.send({
-      from: fromEmail,
-      to: data.workEmail,
-      subject: "Your OperantScale Discovery Request",
-      html: userHtml,
-    });
-
-    if (error) {
-      console.error("Resend user email error:", error);
-
-      return {
-        success: false,
-        error,
-      };
-    }
-
-    console.log("User confirmation sent:", result?.id);
-
-    return {
-      success: true,
-      messageId: result?.id,
-    };
-  } catch (error) {
-    console.error("Unexpected user email error:", error);
-
-    return {
-      success: false,
-      error,
-    };
-  }
-}
-
-/* -------------------------------------------------------------------------- */
-/* HTML escaping                                                              */
+/* Helpers                                                                    */
 /* -------------------------------------------------------------------------- */
 
 function escapeHtml(text: string): string {
@@ -487,6 +52,154 @@ function escapeHtml(text: string): string {
     '"': "&quot;",
     "'": "&#039;",
   };
-
   return text.replace(/[&<>"']/g, (character) => map[character] ?? character);
+}
+
+/** Escaped text with line breaks kept. */
+function escapeMultiline(text: string): string {
+  return escapeHtml(text).replace(/\n/g, "<br>");
+}
+
+/** Returns the URL only if it is a plain http(s) address, so nothing else is ever linked. */
+function safeHttpUrl(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Email subjects are plain text: no line breaks, sensible length. */
+function subjectText(text: string): string {
+  return text.replace(/[\r\n\t]+/g, " ").slice(0, 120);
+}
+
+function field(label: string, valueHtml: string): string {
+  return `
+      <tr>
+        <td style="padding:14px 0;border-top:1px solid #e3e8ee;vertical-align:top;width:34%;color:#53657a;font-size:13px;">${escapeHtml(label)}</td>
+        <td style="padding:14px 0;border-top:1px solid #e3e8ee;vertical-align:top;color:#0b2545;font-size:15px;word-break:break-word;">${valueHtml}</td>
+      </tr>`;
+}
+
+function layout(title: string, body: string): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(title)}</title>
+</head>
+<body style="margin:0;padding:0;background:#faf9f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0b2545;line-height:1.6;">
+  <div style="max-width:600px;margin:0 auto;padding:32px 24px;">
+    <p style="margin:0 0 28px;font-size:14px;font-weight:600;letter-spacing:-0.01em;">OperantScale</p>
+    ${body}
+    <p style="margin:40px 0 0;padding-top:20px;border-top:1px solid #e3e8ee;font-size:12px;color:#53657a;">
+      OperantScale, websites, booking and marketing for detailing businesses.<br>
+      <a href="https://operantscale.com" style="color:#0066ff;">operantscale.com</a>
+    </p>
+  </div>
+</body>
+</html>`;
+}
+
+async function send(
+  message: Parameters<Resend["emails"]["send"]>[0],
+  label: string,
+): Promise<EmailResult> {
+  const resend = getResend();
+  if (!resend) return { success: false, error: "Email service is not configured" };
+
+  try {
+    const { data: result, error } = await resend.emails.send(message);
+    if (error) {
+      console.error(`Resend ${label} error:`, error);
+      return { success: false, error };
+    }
+    return { success: true, ...(result?.id ? { messageId: result.id } : {}) };
+  } catch (error) {
+    console.error(`Unexpected ${label} error:`, error);
+    return { success: false, error };
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Admin notification                                                         */
+/* -------------------------------------------------------------------------- */
+
+export async function sendAdminNotification(data: DiscoveryRequestData): Promise<EmailResult> {
+  const profileUrl = safeHttpUrl(data.profileUrl);
+  const submittedAt = (data.submittedAt ?? new Date()).toISOString();
+  const title = `New enquiry from ${data.fullName}`;
+
+  const rows = [
+    field("Name", escapeHtml(data.fullName)),
+    field(
+      "Email",
+      `<a href="mailto:${escapeHtml(data.workEmail)}" style="color:#0066ff;">${escapeHtml(data.workEmail)}</a>`,
+    ),
+    field("Business", data.businessName ? escapeHtml(data.businessName) : "Not provided"),
+    field(
+      "Website or Instagram",
+      profileUrl
+        ? `<a href="${escapeHtml(profileUrl)}" target="_blank" rel="noopener noreferrer" style="color:#0066ff;">${escapeHtml(profileUrl)}</a>`
+        : "Not provided",
+    ),
+    field("Wants help with", escapeHtml(data.helpTopic)),
+    field(
+      "Details",
+      data.additionalContext ? escapeMultiline(data.additionalContext) : "None given",
+    ),
+    field("Received", escapeHtml(submittedAt)),
+  ].join("");
+
+  const html = layout(
+    title,
+    `<h1 style="margin:0 0 8px;font-size:22px;font-weight:500;line-height:1.3;">${escapeHtml(title)}</h1>
+    <p style="margin:0 0 24px;color:#53657a;font-size:14px;">Sent from the contact form on operantscale.com. Reply to this email to answer them directly.</p>
+    <table role="presentation" style="width:100%;border-collapse:collapse;">${rows}</table>`,
+  );
+
+  return send(
+    {
+      from: getFromEmail(),
+      to: ADMIN_EMAIL,
+      replyTo: data.workEmail,
+      subject: subjectText(data.businessName ? `${title} (${data.businessName})` : title),
+      html,
+    },
+    "admin notification",
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Visitor confirmation                                                       */
+/* -------------------------------------------------------------------------- */
+
+export async function sendUserConfirmation(data: DiscoveryRequestData): Promise<EmailResult> {
+  const firstName = data.fullName.split(/\s+/)[0] || data.fullName;
+
+  // Only the chosen topic (a fixed list) is echoed back. Free text is never
+  // repeated, so this email cannot carry someone else's message to a stranger.
+  const html = layout(
+    "We've received your message",
+    `<h1 style="margin:0 0 20px;font-size:22px;font-weight:500;line-height:1.3;">Thanks, ${escapeHtml(firstName)}. Your message is with us.</h1>
+    <p style="margin:0 0 16px;font-size:15px;">We read every enquiry ourselves. We'll reply by email, and if it makes sense to talk, we'll suggest a short call to understand how your business runs today.</p>
+    <p style="margin:0 0 16px;font-size:15px;">You asked about: <strong style="font-weight:600;">${escapeHtml(data.helpTopic)}</strong>.</p>
+    <p style="margin:0 0 16px;font-size:15px;">If you think of anything else, just reply to this email.</p>
+    <p style="margin:24px 0 0;font-size:15px;">Sabeeh<br><span style="color:#53657a;">OperantScale</span></p>`,
+  );
+
+  return send(
+    {
+      from: getFromEmail(),
+      to: data.workEmail,
+      replyTo: ADMIN_EMAIL,
+      subject: "We've received your message | OperantScale",
+      html,
+    },
+    "confirmation",
+  );
 }
