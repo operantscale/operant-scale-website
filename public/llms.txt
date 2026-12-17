@@ -1,17 +1,31 @@
 # OperantScale
 
-> OperantScale sets up and runs a Detailing Lead Recovery & Booking System for independent auto detailing businesses: mobile detailers, detailing shops and ceramic coating studios. It replies to missed calls, texts, website forms and DMs within moments, answers common questions from the owner's approved prices and rules, collects vehicle and service details, follows up on quiet quotes, and books confirmed appointments with confirmations and reminders. It is a done-for-you service, not self-serve software.
+> OperantScale is a digital agency that works only with auto detailing businesses: independent and mobile detailers, detailing studios, and ceramic coating and paint correction specialists. It builds websites, online booking and quote systems, customer and vehicle records, lead follow-up, and marketing that brings in new customers and brings past ones back.
 
-OperantScale is a new, focused team. It does not publish client results or testimonials; prospective clients see a working demo on a sample detailing business. Pricing depends on scope and is given in writing after a free demo.
+OperantScale works with detailers at different stages: someone setting up a new detailing business, an established detailer who wants booking, enquiries and admin to run more smoothly, and a busy detailer who wants a better customer experience and more visibility. The work follows the customer's path: finding the business, looking at services, requesting a quote or booking, getting reminders, leaving a review and coming back.
+
+Pricing depends on scope and is discussed directly. OperantScale does not publish prices, client results, ratings or testimonials.
+
+## What OperantScale does
+
+- Digital Presence & Visibility: website design and development for detailers, service, package and landing pages, mobile-first layouts, brand and visual identity improvements, local SEO and Google Business Profile optimisation.
+- Booking Systems & Business Automation: online booking and appointment scheduling, quote and enquiry forms, customer and vehicle management, CRM dashboards, automated reminders, email and SMS notifications, missed-call text back and lead follow-up.
+- Marketing & Customer Growth: Google and Meta advertising, campaign landing pages, lead generation, review collection, social creatives, customer reactivation and retention automation.
+
+## Work
+
+- Precision Toronto (real client project, https://precisiontoronto.com): website, online booking flow and admin dashboard for a mobile and drop-off detailing business offering paint correction, ceramic coating and window tinting in Ajax, Durham Region and the Greater Toronto Area, Canada. No performance figures are published for this project.
+- Lead recovery system and DetailingOS dashboard: OperantScale's own demonstration. The dashboard screens and the 44-second walkthrough video use a sample detailing business and sample data, not a real client.
 
 ## Pages
 
-- [Home: the Detailing Lead Recovery & Booking System](https://operantscale.com/): the problem, how the system works in five steps (respond, answer, qualify, follow up, book), capabilities, a dashboard demo with sample data, a 44-second walkthrough video and an FAQ.
-- [Book a free demo](https://operantscale.com/contact): request a demo and workflow review.
-- [Privacy Policy](https://operantscale.com/privacy)
-- [Terms of Service](https://operantscale.com/terms)
+- [Home](https://operantscale.com/): who OperantScale is, the opportunity for detailing businesses, the three solution areas and the four-step process.
+- [Contact](https://operantscale.com/contact): tell OperantScale about your detailing business and what you want to fix or build.
+- [Privacy Policy](https://operantscale.com/privacy-policy): how enquiry and analytics data is handled.
+- [Terms and Conditions](https://operantscale.com/terms): terms for using the site and working with OperantScale.
 
 ## Contact
 
 - Email: sabeeh@operantscale.com
+- Contact form: https://operantscale.com/contact
 - Instagram: https://www.instagram.com/operantscale/
