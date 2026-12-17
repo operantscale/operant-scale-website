@@ -15,7 +15,6 @@ Pricing depends on scope and is discussed directly. OperantScale does not publis
 ## Work
 
 - Precision Toronto (real client project, https://precisiontoronto.com): website, online booking flow and admin dashboard for a mobile and drop-off detailing business offering paint correction, ceramic coating and window tinting in Ajax, Durham Region and the Greater Toronto Area, Canada. No performance figures are published for this project.
-- Lead recovery system and DetailingOS dashboard: OperantScale's own demonstration. The dashboard screens and the 44-second walkthrough video use a sample detailing business and sample data, not a real client.
 
 ## Pages
 
