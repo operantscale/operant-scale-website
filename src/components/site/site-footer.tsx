@@ -1,96 +1,102 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Instagram } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Logo } from "./logo";
 import { trackEvent } from "@/lib/analytics";
 import { siteConfig } from "@/lib/seo";
+import { SOLUTION_AREAS } from "@/lib/site";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-background">
-      <div className="page-container py-14 sm:py-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.25fr_0.9fr_0.8fr_1fr] lg:gap-12">
-          <div>
-            <Link to="/" aria-label="OperantScale home">
-              <Logo />
+    <footer className="bg-ink text-ink-foreground">
+      <div className="page-container pt-16 pb-10 sm:pt-20">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <Link to="/" aria-label="OperantScale home" className="inline-block">
+              <span className="block brightness-0 invert">
+                <Logo />
+              </span>
             </Link>
-            <p className="mt-5 max-w-xs text-sm leading-6 text-muted-foreground">
-              Lead recovery and booking systems for independent auto detailing businesses.
+            <p className="mt-6 max-w-[30rem] text-[0.9375rem] leading-7 text-ink-muted">
+              Websites, booking systems and marketing for automotive detailing businesses. We work
+              remotely, so where you are is rarely a barrier.
             </p>
           </div>
-          <nav aria-label="System" className="flex flex-col items-start gap-3 text-sm">
-            <span className="eyebrow mb-1">The system</span>
-            <Link to="/" hash="system" className="text-muted-foreground hover:text-foreground">
-              Lead Recovery &amp; Booking System
-            </Link>
-            <Link
-              to="/"
-              hash="capabilities"
-              className="text-muted-foreground hover:text-foreground"
-            >
-              Capabilities
-            </Link>
-            <Link to="/" hash="dashboard" className="text-muted-foreground hover:text-foreground">
-              Dashboard
-            </Link>
+
+          <nav aria-label="Solutions" className="lg:col-span-3">
+            <p className="text-sm text-ink-muted">Solutions</p>
+            <ul className="mt-4 space-y-3 text-[0.9375rem]">
+              {SOLUTION_AREAS.map((area) => (
+                <li key={area.id}>
+                  <Link
+                    to="/solutions"
+                    hash={area.id}
+                    className="text-ink-foreground/90 hover:text-ink-foreground hover:underline hover:underline-offset-4"
+                  >
+                    {area.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </nav>
-          <nav aria-label="Explore" className="flex flex-col items-start gap-3 text-sm">
-            <span className="eyebrow mb-1">Explore</span>
-            <Link
-              to="/"
-              hash="how-it-works"
-              className="text-muted-foreground hover:text-foreground"
-            >
-              How It Works
-            </Link>
-            <Link to="/" hash="walkthrough" className="text-muted-foreground hover:text-foreground">
-              Product Walkthrough
-            </Link>
-            <Link to="/" hash="why" className="text-muted-foreground hover:text-foreground">
-              Why OperantScale
-            </Link>
-            <Link to="/" hash="faq" className="text-muted-foreground hover:text-foreground">
-              FAQ
-            </Link>
-            <Link to="/contact" className="text-muted-foreground hover:text-foreground">
-              Contact
-            </Link>
+
+          <nav aria-label="Company" className="lg:col-span-2">
+            <p className="text-sm text-ink-muted">Company</p>
+            <ul className="mt-4 space-y-3 text-[0.9375rem]">
+              {(
+                [
+                  ["Work", "/work"],
+                  ["About", "/about"],
+                  ["Contact", "/contact"],
+                ] as const
+              ).map(([label, to]) => (
+                <li key={to}>
+                  <Link
+                    to={to}
+                    className="text-ink-foreground/90 hover:text-ink-foreground hover:underline hover:underline-offset-4"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </nav>
-          <div className="flex flex-col items-start gap-3 text-sm">
-            <span className="eyebrow mb-1">Connect</span>
-            <a
-              href={`mailto:${siteConfig.email}`}
-              onClick={() => trackEvent("email_click", { location: "footer" })}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              {siteConfig.email}
-            </a>
-            <a
-              href={siteConfig.social.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"
-            >
-              <Instagram className="size-4" /> Instagram <ArrowUpRight className="size-3" />
-            </a>
-            <Link
-              to="/contact"
-              onClick={() =>
-                trackEvent("cta_click", { cta_name: "book_free_demo", location: "footer" })
-              }
-              className="mt-2 inline-flex items-center gap-2 font-medium text-primary hover:text-accent"
-            >
-              Book a Free Demo <ArrowUpRight className="size-4" />
-            </Link>
+
+          <div className="lg:col-span-2">
+            <p className="text-sm text-ink-muted">Get in touch</p>
+            <ul className="mt-4 space-y-3 text-[0.9375rem]">
+              <li>
+                <a
+                  href={`mailto:${siteConfig.email}`}
+                  onClick={() => trackEvent("email_click", { location: "footer" })}
+                  className="break-all text-ink-foreground/90 hover:text-ink-foreground hover:underline hover:underline-offset-4"
+                >
+                  {siteConfig.email}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={siteConfig.social.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-ink-foreground/90 hover:text-ink-foreground hover:underline hover:underline-offset-4"
+                >
+                  Instagram
+                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
-        <div className="mt-12 flex flex-col gap-3 border-t border-border pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} OperantScale. All rights reserved.</span>
+
+        <div className="mt-16 flex flex-col gap-4 border-t border-ink-border pt-6 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} OperantScale</p>
           <div className="flex gap-6">
-            <Link to="/privacy" className="hover:text-foreground">
-              Privacy Policy
+            <Link to="/privacy" className="hover:text-ink-foreground">
+              Privacy
             </Link>
-            <Link to="/terms" className="hover:text-foreground">
-              Terms of Service
+            <Link to="/terms" className="hover:text-ink-foreground">
+              Terms
             </Link>
           </div>
         </div>

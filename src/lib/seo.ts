@@ -7,20 +7,20 @@ export const siteConfig = {
   /** Social platforms do not render SVG share images, so this must stay a PNG or JPEG. */
   ogImage: "/og-image.png",
   ogImageType: "image/png",
-  ogImageAlt: "OperantScale: detailing lead recovery and booking systems",
+  ogImageAlt: "OperantScale: websites, online booking and marketing for auto detailing businesses",
   logo: "/operantscale-logo.png",
   social: {
     instagram: "https://www.instagram.com/operantscale/",
   },
 } as const;
 
-export const defaultPageTitle = "Auto Detailing Lead Recovery & Booking System | OperantScale";
+export const defaultPageTitle = "Websites, Booking & Marketing for Auto Detailers | OperantScale";
 export const defaultPageDescription =
-  "Done-for-you lead recovery for auto and car detailers: missed-call text back, instant replies, quote follow-ups and online booking. Book a free demo.";
+  "OperantScale designs websites, online booking, lead follow-up and marketing for auto detailing businesses, from new mobile detailers to established studios.";
 
 /** Plain description of the business, used in structured data (no call to action). */
 export const organizationDescription =
-  "OperantScale sets up and runs a lead recovery and booking system for independent auto detailing businesses, including mobile detailers, detailing shops and ceramic coating studios: instant replies to calls, texts, forms and DMs, answered questions, quote follow-ups and booked appointments.";
+  "OperantScale is a digital agency that works only with automotive detailing businesses: mobile detailers, detailing studios, ceramic coating and paint correction specialists. It builds websites, online booking and quote systems, customer and vehicle records, lead follow-up automation, local SEO and paid marketing.";
 
 export const ORGANIZATION_ID = `${siteConfig.domain}/#organization`;
 export const WEBSITE_ID = `${siteConfig.domain}/#website`;
@@ -72,4 +72,46 @@ export function getOrganizationSchema() {
     },
     sameAs: [siteConfig.social.instagram],
   };
+}
+
+type HeadInput = { title: string; description: string; path: string; imageAlt?: string };
+
+/** Title, description, canonical, Open Graph and X tags for one page. */
+export function pageHead({ title, description, path, imageAlt }: HeadInput) {
+  const url = getCanonicalUrl(path);
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: url },
+      ...getShareImageMeta(imageAlt),
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
+    ],
+    links: [{ rel: "canonical", href: url }],
+  };
+}
+
+/** BreadcrumbList for an inner page. Home is added automatically. */
+export function getBreadcrumbSchema(items: Array<{ name: string; path: string }>) {
+  const all = [{ name: "Home", path: "/" }, ...items];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: all.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: getCanonicalUrl(item.path),
+    })),
+  };
+}
+
+/** A JSON-LD script entry for a route head. */
+export function jsonLd(data: unknown) {
+  return { type: "application/ld+json", children: JSON.stringify(data) };
 }

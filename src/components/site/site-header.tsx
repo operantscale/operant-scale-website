@@ -1,155 +1,124 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "./logo";
-import { ScrollProgress } from "./motion";
 import { trackEvent } from "@/lib/analytics";
+import { NAV_LINKS } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
-const NAV = [
-  { label: "The Problem", hash: "problem" },
-  { label: "How It Works", hash: "how-it-works" },
-  { label: "Dashboard", hash: "dashboard" },
-  { label: "Walkthrough", hash: "walkthrough" },
-  { label: "Why Us", hash: "why" },
-  { label: "FAQ", hash: "faq" },
-];
-
-function trackReview(location: string) {
-  trackEvent("cta_click", { cta_name: "book_free_demo", location });
+function trackTalk(location: string) {
+  trackEvent("cta_click", { cta_name: "lets_talk", location });
 }
 
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [activeHash, setActiveHash] = useState("");
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Close the menu whenever the route changes.
+  useEffect(() => setOpen(false), [pathname]);
+
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return () => {};
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
     };
-  }, [open]);
-
-  useEffect(() => {
-    if (pathname !== "/") {
-      setActiveHash("");
-      return;
-    }
-    const ids = [
-      "top",
-      "problem",
-      "system",
-      "how-it-works",
-      "capabilities",
-      "dashboard",
-      "walkthrough",
-      "why",
-      "faq",
-    ];
-    const sections = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible?.target instanceof HTMLElement) setActiveHash(visible.target.id);
-      },
-      { rootMargin: "-25% 0px -62% 0px", threshold: [0, 0.15, 0.4] },
-    );
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!open) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
   }, [open]);
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ${scrolled || open ? "border-border bg-background/95 shadow-[0_8px_30px_-24px_rgba(11,37,69,0.5)] backdrop-blur-md" : "border-transparent bg-background/80 backdrop-blur-sm"}`}
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-300",
+        scrolled || open
+          ? "border-border bg-background/95 backdrop-blur-md"
+          : "border-transparent bg-background/70 backdrop-blur-sm",
+      )}
     >
-      {pathname === "/" && <ScrollProgress />}
-      <div className="page-container flex h-[4.5rem] items-center justify-between">
-        <Link to="/" aria-label="OperantScale home" onClick={() => setOpen(false)}>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:text-background"
+      >
+        Skip to content
+      </a>
+      <div className="page-container flex h-[4.5rem] items-center justify-between gap-6">
+        <Link to="/" aria-label="OperantScale home" className="shrink-0">
           <Logo />
         </Link>
-        <nav aria-label="Primary" className="hidden items-center gap-4 xl:flex xl:gap-6">
-          {NAV.map((item) => (
+
+        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+          {NAV_LINKS.map((item) => (
             <Link
-              key={item.hash}
-              to="/"
-              hash={item.hash}
-              aria-current={activeHash === item.hash ? "location" : undefined}
-              className={`relative whitespace-nowrap py-3 text-[0.82rem] transition-colors hover:text-foreground ${activeHash === item.hash ? "text-foreground" : "text-muted-foreground"}`}
+              key={item.to}
+              to={item.to}
+              activeProps={{ "aria-current": "page", className: "text-foreground" }}
+              inactiveProps={{ className: "text-muted-foreground" }}
+              className="relative rounded-full px-4 py-2 text-[0.9375rem] transition-colors hover:text-foreground"
             >
               {item.label}
-              {activeHash === item.hash && (
-                <span
-                  className="absolute inset-x-0 -bottom-[0.05rem] h-px bg-foreground"
-                  aria-hidden="true"
-                />
-              )}
             </Link>
           ))}
           <Link
             to="/contact"
-            onClick={() => trackReview("header")}
-            className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full bg-primary px-5 text-[0.8rem] font-medium text-primary-foreground transition-colors hover:bg-accent"
+            onClick={() => trackTalk("header")}
+            className="ml-3 inline-flex h-10 items-center rounded-full bg-foreground px-5 text-[0.875rem] font-medium text-background transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            Book a Free Demo
+            Let's Talk
           </Link>
         </nav>
+
         <button
+          ref={toggleRef}
           type="button"
-          className="-mr-2 inline-flex size-11 items-center justify-center text-foreground xl:hidden"
+          className="-mr-2 inline-flex size-11 items-center justify-center rounded-full text-foreground md:hidden"
           aria-expanded={open}
           aria-controls="mobile-navigation"
-          aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-          onClick={() => setOpen((v) => !v)}
+          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => setOpen((value) => !value)}
         >
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
       </div>
+
       {open && (
         <div
           id="mobile-navigation"
-          className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-border bg-background pt-3 pb-7 xl:hidden"
+          className="h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-border bg-background md:hidden"
         >
-          <nav aria-label="Mobile" className="page-container flex flex-col">
-            {NAV.map((item) => (
+          <nav aria-label="Mobile" className="page-container flex flex-col pt-4 pb-10">
+            {[{ label: "Home", to: "/" as const }, ...NAV_LINKS].map((item) => (
               <Link
-                key={item.hash}
-                to="/"
-                hash={item.hash}
-                onClick={() => setOpen(false)}
-                aria-current={activeHash === item.hash ? "location" : undefined}
-                className="flex min-h-12 items-center border-b border-border text-base text-foreground"
+                key={item.to}
+                to={item.to}
+                activeOptions={{ exact: item.to === "/" }}
+                activeProps={{ "aria-current": "page" }}
+                className="flex min-h-16 items-center justify-between border-b border-border text-[1.625rem] font-medium tracking-[-0.02em]"
               >
                 {item.label}
               </Link>
             ))}
             <Link
               to="/contact"
-              onClick={() => {
-                setOpen(false);
-                trackReview("mobile_menu");
-              }}
-              className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground"
+              onClick={() => trackTalk("mobile_menu")}
+              className="mt-8 inline-flex min-h-13 items-center justify-center rounded-full bg-accent px-6 text-base font-medium text-accent-foreground"
             >
-              Book a Free Demo
+              Let's Talk About Your Business
             </Link>
           </nav>
         </div>
