@@ -199,8 +199,30 @@ async function insertDiscoveryRequest(data: DiscoveryInput): Promise<void> {
 /* Server function                                                     */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Cheap structural checks that run on the server before zod sees the input.
+ *
+ * zod 3 keeps validating every element of an array after its `.max()` fails,
+ * collecting one issue per element (GHSA-mrhx-c7xc-m3w5). A request with a
+ * huge `helpTopic` array would build an enormous error object and string.
+ * Rejecting oversized or malformed input here keeps that work bounded;
+ * `discoverySchema` still performs all normal field validation afterwards.
+ */
+export function assertBoundedDiscoveryInput(input: unknown): void {
+  if (typeof input !== "object" || input === null || Array.isArray(input))
+    throw new Error(SUBMISSION_MESSAGES.generic);
+
+  const topics: unknown = (input as Record<string, unknown>)["helpTopic"];
+  if (topics === undefined) return;
+  if (!Array.isArray(topics) || topics.length > CONTACT_TOPICS.length)
+    throw new Error(SUBMISSION_MESSAGES.generic);
+}
+
 export const submitDiscoveryRequest = createServerFn({ method: "POST" })
-  .validator(discoverySchema)
+  .validator((input: DiscoveryFormInput): DiscoveryInput => {
+    assertBoundedDiscoveryInput(input);
+    return discoverySchema.parse(input);
+  })
   .handler(async ({ data }): Promise<DiscoverySubmissionResult> => {
     try {
       // Bots fill every field. Pretend it worked so they do not adapt, but store and send nothing.
