@@ -85,24 +85,23 @@ export const discoverySchema = z.object({
         .string()
         .min(1, "Please enter your email address")
         .max(254, "That email address is too long")
-        .email("Enter an email address like name@example.com"),
+        // Checked only once the address is present and short enough, so the first message stays the most useful one.
+        .pipe(z.email("Enter an email address like name@example.com")),
     ),
   businessName: line(150, "Please keep the business name under 150 characters"),
   profile: line(200, "Please keep the address under 200 characters").transform((value, ctx) => {
     if (!value) return "";
     const url = normaliseProfile(value);
     if (!url) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: PROFILE_ERROR });
+      ctx.addIssue({ code: "custom", message: PROFILE_ERROR });
       return z.NEVER;
     }
     return url;
   }),
   // Several topics may be picked; stored and emailed as one comma-separated line.
   helpTopic: z
-    .array(z.enum(CONTACT_TOPICS), {
-      errorMap: () => ({ message: "Please choose from the options shown" }),
-    })
-    .max(CONTACT_TOPICS.length)
+    .array(z.enum(CONTACT_TOPICS), { error: "Please choose from the options shown" })
+    .max(CONTACT_TOPICS.length, "Please choose from the options shown")
     .default([])
     .transform((topics) => [...new Set(topics)].join(", ") || "Not Sure Yet"),
   additionalContext: z
@@ -202,10 +201,10 @@ async function insertDiscoveryRequest(data: DiscoveryInput): Promise<void> {
 /**
  * Cheap structural checks that run on the server before zod sees the input.
  *
- * zod 3 keeps validating every element of an array after its `.max()` fails,
- * collecting one issue per element (GHSA-mrhx-c7xc-m3w5). A request with a
- * huge `helpTopic` array would build an enormous error object and string.
- * Rejecting oversized or malformed input here keeps that work bounded;
+ * Added for GHSA-mrhx-c7xc-m3w5: zod 3 kept validating every element of an
+ * array after its `.max()` failed, so a huge `helpTopic` array built an
+ * enormous error. zod 4.6.6+ stops at the limit; this guard stays as defence
+ * in depth so the work per request is bounded whatever the zod version.
  * `discoverySchema` still performs all normal field validation afterwards.
  */
 export function assertBoundedDiscoveryInput(input: unknown): void {
