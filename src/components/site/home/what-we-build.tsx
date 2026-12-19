@@ -5,6 +5,9 @@ import { ButtonLink } from "@/components/site/primitives";
 import { SOLUTION_AREAS, type SolutionId } from "@/lib/site";
 import { useRevealState } from "@/lib/use-reveal-state";
 
+const rowLinkClass =
+  "after:absolute after:inset-0 after:z-10 after:rounded-[1rem] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent";
+
 /** Homepage copy for each solution area; names, numbers and anchors come from SOLUTION_AREAS. */
 const PILLARS: Record<
   SolutionId,
@@ -105,13 +108,20 @@ export function WhatWeBuild() {
 
                   <div className="fade-item lg:col-span-4" style={d(index * 160 + 140)}>
                     <h3 className="text-[clamp(1.5rem,2.2vw,2rem)] leading-[1.1] font-semibold tracking-[-0.03em] transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-x-1.5">
-                      <Link
-                        to="/contact"
-                        search={{ topic: area.contactTopic }}
-                        className="after:absolute after:inset-0 after:z-10 after:rounded-[1rem] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent"
-                      >
-                        {area.name}
-                      </Link>
+                      {/* The whole row links to the area's service page, or to the contact form if it has none yet. */}
+                      {area.servicePath ? (
+                        <Link to={area.servicePath} className={rowLinkClass}>
+                          {area.name}
+                        </Link>
+                      ) : (
+                        <Link
+                          to="/contact"
+                          search={{ topic: area.contactTopic }}
+                          className={rowLinkClass}
+                        >
+                          {area.name}
+                        </Link>
+                      )}
                     </h3>
                     <p className="mt-3 max-w-[30ch] text-[1.0625rem] leading-snug font-medium text-foreground/80">
                       {lead}

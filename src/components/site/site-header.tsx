@@ -72,7 +72,9 @@ export function SiteHeader() {
   const isCurrent = (item: NavLink) =>
     pathname === "/"
       ? item.to === "/" && ("hash" in item ? item.hash : "") === section
-      : item.to === pathname;
+      : item.to === pathname ||
+        // Service pages sit under the Services entry, which points at the homepage section.
+        ("hash" in item && item.hash === "what-we-do" && pathname.startsWith("/services/"));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);

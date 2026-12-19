@@ -45,9 +45,15 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-3 text-[0.9375rem]">
               {SOLUTION_AREAS.map((area) => (
                 <li key={area.id}>
-                  <Link to="/" hash="what-we-do" className={linkClass}>
-                    {area.name}
-                  </Link>
+                  {area.servicePath ? (
+                    <Link to={area.servicePath} className={linkClass}>
+                      {area.name}
+                    </Link>
+                  ) : (
+                    <Link to="/" hash="what-we-do" className={linkClass}>
+                      {area.name}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

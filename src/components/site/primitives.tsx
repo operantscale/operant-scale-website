@@ -5,15 +5,14 @@ import { BlurWords } from "@/components/site/reveal";
 import { useRevealState } from "@/lib/use-reveal-state";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
-import type { ContactTopic } from "@/lib/site";
+import type { ContactTopic, ServicePath } from "@/lib/site";
 
 /* ------------------------------------------------------------------ */
 /* Buttons                                                             */
 /* ------------------------------------------------------------------ */
 
 /** Every route in the site. Links are type-checked against this list. */
-export type SitePath =
-  "/" | "/contact" | "/privacy-policy" | "/terms" | "/services/booking-and-follow-up-for-detailers";
+export type SitePath = "/" | "/contact" | "/privacy-policy" | "/terms" | ServicePath;
 
 type ButtonVariant = "primary" | "secondary" | "inverse" | "ghost-inverse";
 
