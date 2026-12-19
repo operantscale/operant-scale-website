@@ -96,8 +96,8 @@ In development it calls `process.loadEnvFile()` to load `.env` inside the Nitro 
 - Project id is in `supabase/config.toml`.
 - Table `public.discovery_requests` (migration `20260816210627_…sql`): `id`, `full_name`, `work_email`, `agency_name`, `role`, `agency_website`, `primary_challenge`, `additional_context`, `created_at`. Column names predate the current form (business name is stored in `agency_name`, topics in `primary_challenge`, profile URL in `agency_website`, `role` is always null).
 - Access is via the REST endpoint `/rest/v1/discovery_requests` using the service-role key, server-side only. The site does not use the anon key.
-- RLS is enabled; the migration also grants INSERT to `anon` and `authenticated` with an always-true policy. See `docs/security.md`.
-- The live database state could not be checked (Supabase connector lacks permission on this project).
+- RLS is enabled. The first migration also grants INSERT to `anon` and `authenticated` with an always-true policy; `20261219120000_restrict_discovery_requests_insert_to_service_role.sql` removes both (not yet applied to the live project). See `docs/security.md`.
+- Migrations are tracked here but were applied by the platform that created the project; no connected Supabase account can open `oaietorabulvhdknxpzw` (checked 2026-12-19), so the live database state is unverified.
 
 ## Resend
 
@@ -127,11 +127,12 @@ Names only; values live in Vercel and a local `.env` (gitignored). Template: `.e
 | `RESEND_API_KEY`            | Sending email via Resend                                     | `email-service.ts` |
 | `RESEND_FROM_EMAIL`         | Sender address on a verified domain (optional, has fallback) | `email-service.ts` |
 
-Verified via the Vercel API (names and targets only, values not read, 2026-12-18): all four exist as `sensitive` variables targeting **production and preview**. Preview deployments therefore use the production Supabase table and Resend account (see `docs/security.md`).
+Verified via the Vercel API (names and targets only, values not read, 2026-12-19): all four exist as `sensitive` variables targeting **production only**, with no branch overrides. Previews have no Supabase or Resend credentials and the form fails safely there (see `docs/security.md`).
 
 ## Hosting and deployment
 
 - Vercel project `operant-scale-website`, Node.js 24.x (Vercel setting). Production deploys automatically from `main` on GitHub (`operantscale/operantscale-website`). `vercel.json` only sets `installCommand: npm ci`.
-- Domains attached (verified via Vercel API, 2026-12-18): `operantscale.com`, `agency-operations-partner.vercel.app`. **`www.operantscale.com` is not attached** and fails TLS.
+- Domains attached (verified via Vercel API, 2026-12-19): `operantscale.com` (canonical, production), `www.operantscale.com` (308 redirect to the apex), `agency-operations-partner.vercel.app` (old alias, redirect or removal pending).
+- Deployment protection: Vercel Authentication, `all_except_custom_domains`. Git fork protection on.
 - Security headers and font caching are set in Nitro `routeRules` (see `docs/security.md`).
 - Preview deployments are created per branch by Vercel's Git integration (observed on PRs #4 and #5). The Vercel project setting is Node 24.x, which matches `engines.node`.
