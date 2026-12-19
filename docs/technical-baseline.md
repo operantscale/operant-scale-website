@@ -128,13 +128,36 @@ The error ends with `Required: {"node":"24.x","npm":">=11"}` and `Actual: {...}`
 
 ### Unresolved issues
 
-| Severity                          | Issue                                                                                                                                                                                      |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Resolved                          | GHSA-mrhx-c7xc-m3w5: guard (PR #4) and zod 4.6.7 (PR #5) deployed 2026-12-18; `npm audit` 0 vulnerabilities                                                                                |
-| Addressed in PR 3 (pending merge) | `npm ci` fails on npm 10: now rejected up front with `EBADENGINE` and a Required/Actual message                                                                                            |
-| Addressed in PR 3 (pending merge) | Toolchain drift: `engines` (Node 24.x, npm >=11), `.nvmrc`, `.npmrc engine-strict=true`                                                                                                    |
-| Addressed in PR 3 (pending merge) | No CI: `.github/workflows/ci.yml` runs tsc, lint and build on PRs and pushes to `main`                                                                                                     |
-| Low                               | `nitro` pinned to a beta build                                                                                                                                                             |
-| Low                               | One lint warning (`react-refresh/only-export-components` in `primitives.tsx`)                                                                                                              |
-| Informational                     | Homepage ships about 177 kB gzipped JS (React, router, motion); worth measuring against real Core Web Vitals                                                                               |
-| Informational                     | `agency-operations-partner.vercel.app` is attached, but the project has Vercel deployment protection `all_except_custom_domains`, so that host is likely behind Vercel login. Not verified |
+| Severity                    | Issue                                                                                                                                   |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Resolved                    | GHSA-mrhx-c7xc-m3w5: guard (PR #4) and zod 4.6.7 (PR #5) deployed 2026-12-18; `npm audit` 0 vulnerabilities                             |
+| Resolved (PR #6, `1ca8fe6`) | `npm ci` fails on npm 10: now rejected up front with `EBADENGINE` and a Required/Actual message                                         |
+| Resolved (PR #6, `1ca8fe6`) | Toolchain drift: `engines` (Node 24.x, npm >=11), `.nvmrc`, `.npmrc engine-strict=true`                                                 |
+| Resolved (PR #6, `1ca8fe6`) | No CI: `.github/workflows/ci.yml` runs tsc, lint and build on PRs and pushes to `main`                                                  |
+| Low                         | `nitro` pinned to a beta build                                                                                                          |
+| Low                         | One lint warning (`react-refresh/only-export-components` in `primitives.tsx`)                                                           |
+| Informational               | Homepage ships about 177 kB gzipped JS (React, router, motion); worth measuring against real Core Web Vitals                            |
+| Informational               | `agency-operations-partner.vercel.app` is attached and public (verified in Phase 5); redirect or removal approved in Phase 6, see below |
+
+## Phase 6 infrastructure state (2026-12-19)
+
+Verified with the Vercel API (team `operant-scale`, project `operant-scale-website`, `prj_E230AakIuhK8dDGtiXWrYtcvsYP2`).
+
+- Current production deployment: `dpl_AzmojDM3TmMJ42jYJ3QYXd69TFqs` (`1ca8fe6`, READY). Rollback candidates kept.
+- Env vars: the four secrets target Production only; no branch overrides.
+- Domains: `operantscale.com` (canonical), `www.operantscale.com` (308 → apex, added 2026-12-19, certificate `cert_0fc2nr4uF6525uGbzZi7BoEp`), `agency-operations-partner.vercel.app` (pending).
+
+Old preview deployments approved for deletion (all `target: preview`, not rollback candidates, created before the env change at 2026-12-18 21:59 UTC):
+
+| Deployment URL prefix                 | Deployment id                      | Commit    | Status  |
+| ------------------------------------- | ---------------------------------- | --------- | ------- |
+| `operant-scale-website-1g8k19tiq`     | `dpl_8ncpCoepZFSaBHmQrUUxs18aNmRm` | `c4e6ff6` | Pending |
+| `operant-scale-website-dz5ooxpmu`     | `dpl_2ttCZEpbRGa9qnvAVdjkTRQEgEZi` | `59f6616` | Pending |
+| `operant-scale-website-bqs5mzlgm`     | `dpl_CqC3BpCCAaSEojzujbKpRyUikcdR` | `335f51f` | Pending |
+| `operant-scale-website-eluwl8lhu`     | `dpl_4GTeCcf7MiqkT3WSfVCccwhNLcJ5` | `ba59bb6` | Pending |
+| `agency-operations-partner-mno8wap73` | `dpl_9uhVKghEhpF9VTHdAxNVL5mHsZ7A` | `dadcfc9` | Pending |
+| `agency-operations-partner-mvd2svgpq` | `dpl_31TXBC8hrUupjJYLhxT8rXAb5BKU` | `031d6ea` | Pending |
+| `agency-operations-partner-qrjyrh506` | `dpl_8Y5DqC8c2bEKPE8hU1AT9rKCU7h1` | `7de6c6a` | Pending |
+| `agency-operations-partner-apjwd55e6` | `dpl_E3Q2h8jtWLAH4xDLDCKkoSYj6ki6` | `5238125` | Pending |
+
+The connected Vercel tools cannot delete deployments or edit project domains; these steps need the Vercel dashboard.
