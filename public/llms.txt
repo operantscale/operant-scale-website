@@ -19,6 +19,7 @@ Pricing depends on scope and is discussed directly. OperantScale does not publis
 ## Pages
 
 - [Home](https://operantscale.com/): who OperantScale is, the opportunity for detailing businesses, the three solution areas and the four-step process.
+- [Booking, CRM and follow-up for detailing businesses](https://operantscale.com/services/booking-and-follow-up-for-detailers): how OperantScale sets up and connects third-party booking and CRM tools, from first enquiry to booked job, reminders and returning customers. OperantScale does not sell its own booking or CRM software; what can be automated depends on the platform chosen.
 - [Contact](https://operantscale.com/contact): tell OperantScale about your detailing business and what you want to fix or build.
 - [Privacy Policy](https://operantscale.com/privacy-policy): how enquiry and analytics data is handled.
 - [Terms and Conditions](https://operantscale.com/terms): terms for using the site and working with OperantScale.

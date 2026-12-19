@@ -5,13 +5,15 @@ import { BlurWords } from "@/components/site/reveal";
 import { useRevealState } from "@/lib/use-reveal-state";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import type { ContactTopic } from "@/lib/site";
 
 /* ------------------------------------------------------------------ */
 /* Buttons                                                             */
 /* ------------------------------------------------------------------ */
 
 /** Every route in the site. Links are type-checked against this list. */
-export type SitePath = "/" | "/contact" | "/privacy-policy" | "/terms";
+export type SitePath =
+  "/" | "/contact" | "/privacy-policy" | "/terms" | "/services/booking-and-follow-up-for-detailers";
 
 type ButtonVariant = "primary" | "secondary" | "inverse" | "ghost-inverse";
 
@@ -60,6 +62,8 @@ type ButtonLinkProps = {
   /** Analytics: name and location of this call to action. */
   track?: { name: string; location: string };
   arrow?: boolean;
+  /** Preselects a topic on the contact form. Only used when `to` is "/contact". */
+  topic?: ContactTopic;
 };
 
 export function ButtonLink({
@@ -70,11 +74,13 @@ export function ButtonLink({
   className,
   track,
   arrow = false,
+  topic,
 }: ButtonLinkProps) {
   return (
     <Link
       to={to}
       {...(hash ? { hash } : {})}
+      {...(topic && to === "/contact" ? { search: { topic } } : {})}
       onClick={() => {
         if (track) trackEvent("cta_click", { cta_name: track.name, location: track.location });
       }}
@@ -164,10 +170,16 @@ export function ClosingCta({
   title = "Ready to build a better digital experience for your detailing business?",
   body = "Tell us where your business is today and what you want to improve. We'll explore the right approach for your goals.",
   location,
+  cta = "Let's Talk",
+  topic,
 }: {
   title?: string;
   body?: string;
   location: string;
+  /** Button label; defaults to "Let's Talk". */
+  cta?: string;
+  /** Preselects this topic on the contact form. */
+  topic?: ContactTopic;
 }) {
   const reveal = useRevealState<HTMLDivElement>(0.35);
   const words = title.split(" ").length;
@@ -214,8 +226,9 @@ export function ClosingCta({
               className="mt-8"
               arrow
               track={{ name: "lets_talk", location }}
+              {...(topic ? { topic } : {})}
             >
-              Let's Talk
+              {cta}
             </ButtonLink>
           </div>
         </div>
