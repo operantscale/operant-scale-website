@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Logo } from "./logo";
+import { CookieSettingsButton } from "./cookie-consent";
 import { trackEvent } from "@/lib/analytics";
 import { siteConfig } from "@/lib/seo";
 import { NAV_LINKS, SOLUTION_AREAS } from "@/lib/site";
@@ -82,13 +83,14 @@ export function SiteFooter() {
 
         <div className="mt-16 flex flex-col gap-4 border-t border-ink-border pt-6 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} OperantScale. All rights reserved.</p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap gap-x-6 gap-y-3">
             <Link to="/privacy-policy" className="link-draw hover:text-ink-foreground">
               Privacy Policy
             </Link>
             <Link to="/terms" className="link-draw hover:text-ink-foreground">
               Terms and Conditions
             </Link>
+            <CookieSettingsButton className="link-draw text-left hover:text-ink-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue-soft)]" />
           </div>
         </div>
       </div>
