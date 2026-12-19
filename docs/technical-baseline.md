@@ -138,3 +138,11 @@ The error ends with `Required: {"node":"24.x","npm":">=11"}` and `Actual: {...}`
 | Low                      | One lint warning (`react-refresh/only-export-components` in `primitives.tsx`)                                                                                                              |
 | Informational            | Homepage ships about 177 kB gzipped JS (React, router, motion); worth measuring against real Core Web Vitals                                                                               |
 | Informational            | `agency-operations-partner.vercel.app` is attached, but the project has Vercel deployment protection `all_except_custom_domains`, so that host is likely behind Vercel login. Not verified |
+
+## Phase 8 release verification (2026-12-19)
+
+- `main` = `b66f343` (merge of #13). PRs #9 to #13 merged by the owner; "Type check, lint and build" passed on each head and on `main`.
+- Production was briefly serving the older #9 build (`0527ddc`) after the merges. With owner approval, deployment `dpl_3HtUChkFjGEoNZKkjDwxWLLnYjyh` (`b66f343`, READY, no rebuild) was promoted; Vercel lists `operantscale.com` and `www.operantscale.com` on it.
+- Live checks on https://operantscale.com after promotion, all pass: both `/services/*` pages 200; nav shows Services; homepage rows and footer link both pages; both pages in `sitemap.xml`; unknown route 404 with `noindex,follow` and "Page not found" title; 390px compact banner 119px tall; no Google tag request before consent; Reject stores `denied` and loads nothing; Cookie settings reopens with status; Accept stores `granted` and requests `gtag/js` (request blocked by this test environment's proxy, so cookies after accept were not observed here).
+- Lint: 0 errors, 2 dev-only `react-refresh` warnings (`primitives.tsx`, `service-page.tsx`).
+- Known limitation: on phones 800px tall or shorter the banner still overlaps the hero button, which sits about 640 to 720px down; the headline stays visible. Fixing it needs a hero change.

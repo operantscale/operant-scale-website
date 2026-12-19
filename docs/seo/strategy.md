@@ -55,7 +55,7 @@ Specialist, not generalist: "the digital partner for detailing businesses". Page
 
 Search Console: **not connected in this environment**; indexing status, queries and impressions are unverified. No Google or Bing referrals were recorded in the available 30-day Vercel Web Analytics data (2026-11-19 to 2026-12-19). This does not prove zero impressions or zero indexed pages.
 
-## Recommended commercial architecture (Phase 7, pending owner approval)
+## Commercial architecture (Phase 7 plan; first two pages live 2026-12-19)
 
 | URL                                             | Primary cluster                                                       | Purpose                                                                                                                                                         | Priority                                                                              |
 | ----------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -65,25 +65,25 @@ Search Console: **not connected in this environment**; indexing status, queries 
 | `/services/marketing-for-detailers`             | D: detailing marketing, leads, Google/Meta ads, reviews, reactivation | Paid and retention marketing, tied to the booking flow                                                                                                          | P2                                                                                    |
 | `/work/precision-toronto`                       | Evidence (brand + project)                                            | Factual project page                                                                                                                                            | On hold (owner, Phase 8): not created until facts and client permission are confirmed |
 
-Full outlines: `docs/content/plan.md`. Rationale and the merge decisions: `docs/growth/90-day-roadmap.md`. These URLs are proposals: the routes do not exist yet and are built only after the owner approves each page's copy.
+Full outlines: `docs/content/plan.md`. Rationale and the merge decisions: `docs/growth/90-day-roadmap.md`. Status: `/services/booking-and-follow-up-for-detailers` and `/services/website-design-for-detailers` are live (PRs #11, #12). The other three URLs are still proposals; each is built only after the owner approves its copy (`/work/precision-toronto` is on hold).
 
 ## Known gaps
 
-| Gap                                                                                                          | Status                                       | Priority                                       |
-| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------- | ---------------------------------------------- |
-| Only one commercial page; no service pages for individual B2B topics                                         | Verified                                     | High                                           |
-| FAQ content from the earlier SEO pass (PR #2) removed in the revamp                                          | Verified (live headings show no FAQ)         | Medium                                         |
-| No `Service`/`OfferCatalog` schema; `Organization` lacks `areaServed`, `knowsAbout`                          | Verified                                     | Medium-low                                     |
-| Real client work (Precision Toronto) not shown on the site                                                   | Verified                                     | Medium                                         |
-| About H2 text appears twice to crawlers (screen-reader copy + animated copy)                                 | Verified in live extraction                  | Low                                            |
-| Hero H1 text extraction                                                                                      | Rechecked 2026-12-19: words now separated    | Closed                                         |
-| 404/error pages carry `index,follow` and default title                                                       | Verified                                     | Low                                            |
-| Sitemap maintained by hand                                                                                   | Verified                                     | Low (grows with pages)                         |
-| `agency-operations-partner.vercel.app` serves the same site (canonicals point to apex)                       | Verified; removal pending owner (Phase 6)    | Low                                            |
-| Indexing status, queries, impressions, clicks                                                                | **Needs access** (Search Console)            | Blocker for measurement                        |
-| Keyword demand and competitor data                                                                           | Done 2026-12-19 via DataForSEO (keyword map) | Closed                                         |
-| DataForSEO detected zero ranked US keywords for operantscale.com (snapshot 2026-12-19; third-party estimate) | Recorded 2026-12-19                          | High (addressed by service pages, not tweaks)  |
-| Conversion events only reach GA4 after consent; no server-side count of enquiries by topic                   | Verified in code                             | Medium (measurement; see measurement baseline) |
+| Gap                                                                                                          | Status                                                                                           | Priority                                       |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| Only one commercial page; no service pages for individual B2B topics                                         | Partly closed: booking and website pages live (#11, #12)                                         | High                                           |
+| FAQ content from the earlier SEO pass (PR #2) removed in the revamp                                          | Closed: homepage FAQ live (#10)                                                                  | Medium                                         |
+| No `Service`/`OfferCatalog` schema; `Organization` lacks `areaServed`, `knowsAbout`                          | Partly closed: `Service` on both service pages; `areaServed`/`knowsAbout` wait for owner wording | Medium-low                                     |
+| Real client work (Precision Toronto) not shown on the site                                                   | Verified                                                                                         | Medium                                         |
+| About H2 text appears twice to crawlers (screen-reader copy + animated copy)                                 | Closed (#10)                                                                                     | Low                                            |
+| Hero H1 text extraction                                                                                      | Rechecked 2026-12-19: words now separated                                                        | Closed                                         |
+| 404/error pages carry `index,follow` and default title                                                       | Closed (#10): `noindex,follow`, "Page not found" title                                           | Low                                            |
+| Sitemap maintained by hand                                                                                   | Verified                                                                                         | Low (grows with pages)                         |
+| `agency-operations-partner.vercel.app` serves the same site (canonicals point to apex)                       | Verified; removal pending owner (Phase 6)                                                        | Low                                            |
+| Indexing status, queries, impressions, clicks                                                                | **Needs access** (Search Console)                                                                | Blocker for measurement                        |
+| Keyword demand and competitor data                                                                           | Done 2026-12-19 via DataForSEO (keyword map)                                                     | Closed                                         |
+| DataForSEO detected zero ranked US keywords for operantscale.com (snapshot 2026-12-19; third-party estimate) | Recorded 2026-12-19                                                                              | High (addressed by service pages, not tweaks)  |
+| Conversion events only reach GA4 after consent; no server-side count of enquiries by topic                   | Verified in code                                                                                 | Medium (measurement; see measurement baseline) |
 
 ## Internal linking principles
 
