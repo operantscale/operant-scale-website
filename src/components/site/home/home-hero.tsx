@@ -171,10 +171,10 @@ function Phone({ step, typing, fading }: { step: number; typing: boolean; fading
         {/* Chat header */}
         <div className="flex items-center gap-2.5 border-b border-[#eef1f5] px-4 pb-3">
           <span className="flex size-8 items-center justify-center rounded-full bg-foreground text-[0.625rem] font-semibold text-background">
-            MD
+            YD
           </span>
           <span className="leading-tight">
-            <span className="block text-[0.8125rem] font-semibold">Morgan Detailing</span>
+            <span className="block text-[0.8125rem] font-semibold">Your Detailing Studio</span>
             <span className="flex items-center gap-1 text-[0.625rem] text-muted-foreground">
               <span className="size-1.5 rounded-full bg-[#1f9d55]" />
               {typing ? "Typing…" : "Replies instantly"}

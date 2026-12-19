@@ -1,0 +1,110 @@
+import type { CSSProperties } from "react";
+import { Plus } from "lucide-react";
+import { TextLink } from "@/components/site/primitives";
+import { useRevealState } from "@/lib/use-reveal-state";
+
+/**
+ * Homepage FAQ. Answers follow the owner-approved policies in docs/decisions.md (Phase 8):
+ * no timelines, tool names, excluded countries, service levels or guarantees.
+ * The same list feeds the FAQPage JSON-LD in routes/index.tsx, so text and schema always match.
+ */
+export const HOME_FAQS = [
+  {
+    question: "Do you only work with auto detailing businesses?",
+    answer:
+      "Yes. OperantScale works only with auto detailing businesses, from mobile detailers to detailing studios. Everything we set up is shaped around how detailing work is found, quoted and booked.",
+  },
+  {
+    question: "Do you work with detailing businesses outside the United States?",
+    answer:
+      "Yes. We work remotely with detailing businesses in different countries. Whether we can take on a project depends on what it needs, and on whether the booking, messaging and payment tools involved are available and supported where you operate. We confirm this before any work is agreed.",
+  },
+  {
+    question: "Can you work with the booking or CRM software I already use?",
+    answer:
+      "That is usually where we start. We look at your current setup first, keep what works and only suggest a change where it clearly helps. What can be connected or automated depends on what your platform supports, so we check that before it goes into the scope.",
+  },
+  {
+    question: "My business runs mostly on Instagram. Where would we start?",
+    answer:
+      "Often with a booking-focused website or landing page: one place that explains your services and gives people who find you on Instagram a clear way to enquire or book. Instagram stays where people discover your work.",
+  },
+  {
+    question: "Who owns the website, accounts and customer data?",
+    answer:
+      "You do, wherever possible. Domains and booking, CRM, payment and messaging accounts are set up in your business's name, and your customer data stays under your control. Ownership, licensing, hosting and handover of the website itself are set out in the written project agreement, so you are not tied to an account we own.",
+  },
+  {
+    question: "Can I update the website myself?",
+    answer:
+      "It depends on how the site is built. Each proposal states whether a content management system or editing interface is included, so you know before work starts what you will be able to change yourself.",
+  },
+  {
+    question: "How does a project start?",
+    answer:
+      "With a conversation about your business and how customers find and book you today. We then look at your current setup and prepare a written scope. Once you agree the scope, we implement and test the work, then hand it over. Paid work starts only after the scope is agreed.",
+  },
+  {
+    question: "What happens after launch?",
+    answer:
+      "We hand everything over and explain how it works. Ongoing maintenance, further development and marketing are separate pieces of work unless they are part of the agreed scope.",
+  },
+  {
+    question: "Do you guarantee more bookings, leads or rankings?",
+    answer:
+      "No. Results depend on things outside our control, including your market, your services and how enquiries are handled. We focus on removing what stops people from finding, choosing and booking you, and we are clear about what each piece of work is meant to change.",
+  },
+] as const;
+
+const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+
+/** Native details/summary: answers are in the server HTML, keyboard accessible, and work without JS. */
+export function HomeFaq() {
+  const header = useRevealState<HTMLDivElement>();
+
+  return (
+    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 border-t border-border">
+      <div className="page-container grid gap-10 py-[var(--section-space)] lg:grid-cols-12 lg:gap-12">
+        <div
+          ref={header.ref}
+          data-reveal={header.state}
+          className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start"
+        >
+          <p className="fade-item eyebrow" style={d(0)}>
+            FAQ
+          </p>
+          <h2
+            id="faq-title"
+            className="fade-item mt-5 max-w-[16ch] text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.06] font-semibold tracking-[-0.04em]"
+            style={d(100)}
+          >
+            Questions detailing business owners ask.
+          </h2>
+          <p className="fade-item lede mt-6 max-w-[28rem]" style={d(220)}>
+            Something else on your mind? Ask us directly.
+          </p>
+          <div className="fade-item mt-5" style={d(300)}>
+            <TextLink to="/contact">Contact us</TextLink>
+          </div>
+        </div>
+
+        <div className="border-t border-border lg:col-span-8">
+          {HOME_FAQS.map((faq) => (
+            <details key={faq.question} className="group/faq border-b border-border">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-6 text-[1.0625rem] leading-snug font-medium tracking-[-0.01em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring md:text-[1.1875rem] [&::-webkit-details-marker]:hidden">
+                <h3>{faq.question}</h3>
+                <Plus
+                  aria-hidden="true"
+                  className="mt-0.5 size-5 shrink-0 text-accent transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] group-open/faq:rotate-45"
+                />
+              </summary>
+              <p className="max-w-[42rem] pb-7 leading-relaxed text-muted-foreground">
+                {faq.answer}
+              </p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
