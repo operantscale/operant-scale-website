@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Breadcrumbs } from "@/components/site/primitives";
+import { CookieSettingsButton } from "@/components/site/cookie-consent";
 import { trackEvent } from "@/lib/analytics";
 import { getBreadcrumbSchema, jsonLd, pageHead, siteConfig } from "@/lib/seo";
 
@@ -10,13 +11,27 @@ export const Route = createFileRoute("/privacy-policy")({
     ...pageHead({
       title: "Privacy Policy | OperantScale",
       description:
-        "How OperantScale handles the information you send through the contact form and how the website measures visits.",
+        "How OperantScale handles contact form enquiries, which providers process them, and how optional analytics cookies work.",
       path: "/privacy-policy",
     }),
     scripts: [jsonLd(getBreadcrumbSchema([{ name: "Privacy Policy", path: "/privacy-policy" }]))],
   }),
   component: PrivacyPage,
 });
+
+const linkClass = "text-foreground underline underline-offset-4";
+
+function EmailLink({ location }: { location: string }) {
+  return (
+    <a
+      href={`mailto:${siteConfig.email}`}
+      onClick={() => trackEvent("email_click", { location })}
+      className={linkClass}
+    >
+      {siteConfig.email}
+    </a>
+  );
+}
 
 function PrivacyPage() {
   return (
@@ -28,63 +43,151 @@ function PrivacyPage() {
           <div className="mt-8 grid gap-10 lg:grid-cols-12">
             <header className="lg:col-span-4">
               <h1 className="display-lg">Privacy Policy</h1>
-              <p className="tech-label mt-4">Last updated December 2026</p>
+              <p className="tech-label mt-4">Last updated 19 December 2026</p>
             </header>
 
             <div className="space-y-10 text-[1.0625rem] leading-relaxed text-muted-foreground lg:col-span-7 lg:col-start-6">
               <section>
+                <h2 className="text-lg font-medium text-foreground">Who we are</h2>
+                <p className="mt-3">
+                  This website is run by OperantScale, a digital agency for auto detailing
+                  businesses. For anything about this policy or your information, write to{" "}
+                  <EmailLink location="privacy_intro" />.
+                </p>
+              </section>
+
+              <section>
                 <h2 className="text-lg font-medium text-foreground">Information we collect</h2>
                 <p className="mt-3">
                   When you use the{" "}
-                  <Link to="/contact" className="text-foreground underline underline-offset-4">
+                  <Link to="/contact" className={linkClass}>
                     contact form
                   </Link>
-                  , we collect what you choose to send: your name and email address, and, if you add
-                  them, your business name, your website or Instagram profile, the area you'd like
-                  help with and any details you write. We do not sell this information and we do not
-                  use it for advertising.
+                  , we collect what you choose to send: your name and email address and, if you add
+                  them, your business name, your website or Instagram profile, the topics you select
+                  and the details you write.
+                </p>
+                <p className="mt-3">
+                  To stop automated spam, the form also uses a hidden field, a timing check and a
+                  short-lived check of your IP address against recent submissions. The IP check is
+                  held briefly in the server's memory and is not stored with your message. Our
+                  hosting provider also keeps standard technical logs of requests.
                 </p>
               </section>
+
               <section>
                 <h2 className="text-lg font-medium text-foreground">How we use it</h2>
+                <ul className="mt-3 list-disc space-y-2 pl-5">
+                  <li>
+                    To read and reply to your enquiry and give you the information you asked for.
+                  </li>
+                  <li>To send you an email confirming we received your message.</li>
+                  <li>To prepare a proposal, and to plan and deliver work we agree with you.</li>
+                  <li>To keep a record of our conversation.</li>
+                  <li>To prevent spam and abuse of the form.</li>
+                  <li>
+                    If you allow analytics cookies, to understand how the website is used and how
+                    well it performs.
+                  </li>
+                </ul>
+                <p className="mt-3">We do not sell your information or use it for advertising.</p>
+              </section>
+
+              <section>
+                <h2 className="text-lg font-medium text-foreground">Emails we send</h2>
                 <p className="mt-3">
-                  We use your message to read and reply to your enquiry, to prepare for a call if
-                  you want one, and to keep a record of the conversation. If we go on to work
-                  together, it helps us scope the work we agree in writing.
+                  When you send the form, two emails go out: a notification to us with your enquiry,
+                  and a short confirmation to the address you entered, telling you we received it.
+                  We then reply to you personally. We do not add you to a mailing list.
                 </p>
               </section>
+
               <section>
-                <h2 className="text-lg font-medium text-foreground">Storage and retention</h2>
+                <h2 className="text-lg font-medium text-foreground">Who processes it for us</h2>
+                <p className="mt-3">We use these providers, each for a specific job:</p>
+                <ul className="mt-3 list-disc space-y-2 pl-5">
+                  <li>
+                    <span className="text-foreground">Vercel</span> hosts the website and runs the
+                    server code that handles the form. It also provides Vercel Web Analytics and
+                    Speed Insights (see below).
+                  </li>
+                  <li>
+                    <span className="text-foreground">Supabase</span> stores the enquiries sent
+                    through the contact form in a database that only our server can write to.
+                  </li>
+                  <li>
+                    <span className="text-foreground">Resend</span> sends the notification and
+                    confirmation emails for each enquiry.
+                  </li>
+                  <li>
+                    <span className="text-foreground">Google</span> provides Google Analytics, which
+                    runs only if you accept analytics cookies.
+                  </li>
+                </ul>
                 <p className="mt-3">
-                  Messages are stored in a managed database with access restricted to OperantScale,
-                  and delivered to us by an email service. We keep them for as long as needed to
-                  deal with your enquiry or our work together, and delete them on request.
+                  These providers process data under their own terms and privacy policies. Some of
+                  them process data outside your country. For example, Resend states that it stores
+                  email data in the United States.
                 </p>
               </section>
-              <section>
-                <h2 className="text-lg font-medium text-foreground">
-                  Spam protection and analytics
-                </h2>
+
+              <section id="cookies" className="scroll-mt-28">
+                <h2 className="text-lg font-medium text-foreground">Cookies and analytics</h2>
                 <p className="mt-3">
-                  To stop automated spam, the form checks your IP address against recent
-                  submissions. This check is held briefly in memory and not stored with your
-                  message. We use Google Analytics to understand how the website is used, such as
-                  which pages are visited and whether a form was sent. The contents of your message
-                  are never sent to analytics.
+                  <span className="text-foreground">Google Analytics (optional).</span> Off by
+                  default. If you accept analytics cookies, Google Analytics loads and sets the{" "}
+                  <code className="font-mono text-[0.9375rem]">_ga</code> and{" "}
+                  <code className="font-mono text-[0.9375rem]">_ga_&lt;id&gt;</code> cookies, which
+                  Google documents as lasting up to two years. It records the pages you visit and
+                  actions such as clicking a button or sending the form, along with device, browser
+                  and approximate location information that Google derives. Advertising features are
+                  not enabled. The contents of your contact form are never sent to analytics. If you
+                  reject, or have not chosen, Google Analytics is not loaded at all.
+                </p>
+                <p className="mt-3">
+                  <span className="text-foreground">Vercel Web Analytics and Speed Insights.</span>{" "}
+                  These measure visits and page speed without cookies. Vercel describes Web
+                  Analytics as identifying visits by a hash of the request that is discarded after
+                  24 hours, and Speed Insights as recording anonymous performance data such as page,
+                  browser, device type, country and loading times.
+                </p>
+                <p className="mt-3">
+                  We also store your analytics choice in your browser's local storage so we don't
+                  ask on every page. It holds only the choice and when you made it.
+                </p>
+                <p className="mt-3">
+                  You can change or withdraw your choice at any time with{" "}
+                  <CookieSettingsButton className={linkClass} />, also linked in the footer. If you
+                  withdraw, Google Analytics stops sending data and we remove its cookies from this
+                  site where your browser allows.
                 </p>
               </section>
+
               <section>
-                <h2 className="text-lg font-medium text-foreground">Your choices</h2>
+                <h2 className="text-lg font-medium text-foreground">How long we keep it</h2>
                 <p className="mt-3">
-                  You can ask to see, correct or delete anything you've sent us by writing to{" "}
-                  <a
-                    href={`mailto:${siteConfig.email}`}
-                    onClick={() => trackEvent("email_click", { location: "privacy_page" })}
-                    className="text-foreground underline underline-offset-4"
-                  >
-                    {siteConfig.email}
-                  </a>
-                  .
+                  We keep enquiries only as long as we need them for the purposes above, such as
+                  replying, preparing a proposal or working together. You can ask us to delete your
+                  enquiry at any time. Our providers keep their own records, such as email delivery
+                  logs, for the periods set out in their terms.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="text-lg font-medium text-foreground">Your choices and requests</h2>
+                <p className="mt-3">
+                  You can ask to see, correct or delete the information you've sent us by writing to{" "}
+                  <EmailLink location="privacy_page" />. Depending on where you live, you may have
+                  further rights over your information, and we will handle requests in line with the
+                  law that applies to you.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="text-lg font-medium text-foreground">Changes to this policy</h2>
+                <p className="mt-3">
+                  If we change how we handle information, we'll update this page and the date at the
+                  top.
                 </p>
               </section>
             </div>

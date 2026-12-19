@@ -1,0 +1,169 @@
+import { Link } from "@tanstack/react-router";
+import { X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { buttonClass } from "@/components/site/primitives";
+import {
+  onConsentChange,
+  onOpenCookieSettings,
+  openCookieSettings,
+  readConsent,
+  writeConsent,
+  type AnalyticsConsent,
+} from "@/lib/consent";
+
+type PanelState = "hidden" | "banner" | "settings";
+
+/**
+ * Analytics consent banner and cookie settings panel.
+ *
+ * Rendered only in the browser after hydration: with no JavaScript, Google
+ * Analytics never loads, so there is nothing to ask about. Accept and Reject use
+ * the same button style and sit side by side. The panel is not a modal: it does
+ * not block the page or trap focus.
+ */
+export function CookieConsent() {
+  const [mounted, setMounted] = useState(false);
+  const [panel, setPanel] = useState<PanelState>("hidden");
+  const [details, setDetails] = useState(false);
+  const [consent, setConsent] = useState<AnalyticsConsent | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const headingId = useId();
+  const detailsId = useId();
+
+  useEffect(() => {
+    setMounted(true);
+    const stored = readConsent();
+    setConsent(stored);
+    if (stored === null) setPanel("banner");
+
+    const stopChange = onConsentChange(setConsent);
+    const stopOpen = onOpenCookieSettings(() => {
+      setConsent(readConsent());
+      setDetails(true);
+      setPanel("settings");
+    });
+    return () => {
+      stopChange();
+      stopOpen();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (panel === "settings") headingRef.current?.focus();
+  }, [panel]);
+
+  if (!mounted || panel === "hidden") return null;
+
+  const choose = (value: AnalyticsConsent) => {
+    writeConsent(value);
+    setPanel("hidden");
+    setDetails(false);
+  };
+
+  const status =
+    consent === "granted"
+      ? "Analytics cookies are on."
+      : consent === "denied"
+        ? "Analytics cookies are off."
+        : "You haven't chosen yet. Analytics cookies are off until you accept.";
+
+  return (
+    <section
+      role="region"
+      aria-labelledby={headingId}
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background shadow-[0_-8px_24px_rgba(11,37,69,0.06)]"
+    >
+      <div className="page-container flex flex-col gap-5 py-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+        <div className="max-w-[44rem]">
+          <h2
+            id={headingId}
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-[0.9375rem] font-medium text-foreground focus:outline-none"
+          >
+            {panel === "settings" ? "Cookie settings" : "Analytics cookies"}
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            We'd like to use Google Analytics cookies to understand which pages are useful. They are
+            optional and stay off unless you accept. You can change your choice at any time from
+            "Cookie settings" in the footer.{" "}
+            <Link
+              to="/privacy-policy"
+              hash="cookies"
+              className="text-foreground underline underline-offset-4"
+            >
+              Privacy Policy
+            </Link>
+          </p>
+
+          {details && (
+            <div id={detailsId} className="mt-4 space-y-2 text-sm leading-6 text-muted-foreground">
+              <p>
+                <span className="font-medium text-foreground">Google Analytics (optional).</span>{" "}
+                Sets the <code className="font-mono text-[0.8125rem]">_ga</code> cookies and sends
+                page views and clicks, such as a form being sent, to Google. It never receives what
+                you write in the contact form.
+              </p>
+              <p>
+                <span className="font-medium text-foreground">Vercel analytics.</span> Our host
+                measures visits and page speed without cookies. This is described in the Privacy
+                Policy and is not controlled here.
+              </p>
+              <p className="font-medium text-foreground" aria-live="polite">
+                {status}
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          {!details && (
+            <button
+              type="button"
+              aria-expanded={false}
+              onClick={() => setDetails(true)}
+              className="min-h-12 px-2 text-sm font-medium text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              Manage preferences
+            </button>
+          )}
+          <div className="grid w-full grid-cols-2 gap-3 sm:w-auto">
+            <button
+              type="button"
+              onClick={() => choose("denied")}
+              className={buttonClass("secondary", false, "px-4 sm:min-w-40")}
+            >
+              Reject analytics
+            </button>
+            <button
+              type="button"
+              onClick={() => choose("granted")}
+              className={buttonClass("secondary", false, "px-4 sm:min-w-40")}
+            >
+              Accept analytics
+            </button>
+          </div>
+          {panel === "settings" && (
+            <button
+              type="button"
+              onClick={() => setPanel("hidden")}
+              aria-label="Close cookie settings"
+              className="inline-flex size-12 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <X aria-hidden="true" className="size-5" />
+            </button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Footer and privacy-page control that reopens the settings panel. */
+export function CookieSettingsButton({ className }: { className?: string }) {
+  return (
+    <button type="button" onClick={openCookieSettings} className={className}>
+      Cookie settings
+    </button>
+  );
+}
