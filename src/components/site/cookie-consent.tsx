@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { buttonClass } from "@/components/site/primitives";
+import { cn } from "@/lib/utils";
 import {
   onConsentChange,
   onOpenCookieSettings,
@@ -15,6 +16,9 @@ type PanelState = "hidden" | "banner" | "settings";
 
 /**
  * Analytics consent banner and cookie settings panel.
+ *
+ * On small screens the first-visit banner is compact (short text, Accept and
+ * Reject side by side) so the page's headline and main button stay in view.
  *
  * Rendered only in the browser after hydration: with no JavaScript, Google
  * Analytics never loads, so there is nothing to ask about. Accept and Reject use
@@ -60,6 +64,9 @@ export function CookieConsent() {
     setDetails(false);
   };
 
+  // First-visit banner with the details closed: the only state shown in compact form.
+  const compact = panel === "banner" && !details;
+
   const status =
     consent === "granted"
       ? "Analytics cookies are on."
@@ -71,19 +78,54 @@ export function CookieConsent() {
     <section
       role="region"
       aria-labelledby={headingId}
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background shadow-[0_-8px_24px_rgba(11,37,69,0.06)]"
+      className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto border-t border-border bg-background shadow-[0_-8px_24px_rgba(11,37,69,0.06)]"
     >
-      <div className="page-container flex flex-col gap-5 py-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+      <div className="page-container flex flex-col gap-2.5 py-2.5 sm:gap-5 sm:py-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
         <div className="max-w-[44rem]">
           <h2
             id={headingId}
             ref={headingRef}
             tabIndex={-1}
-            className="text-[0.9375rem] font-medium text-foreground focus:outline-none"
+            className={cn(
+              "text-[0.9375rem] font-medium text-foreground focus:outline-none",
+              // The compact banner states the topic in its first words instead.
+              compact && "sr-only sm:not-sr-only",
+            )}
           >
             {panel === "settings" ? "Cookie settings" : "Analytics cookies"}
           </h2>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          {/* Small screens: one short sentence, so the banner stays two lines plus buttons. */}
+          <p
+            className={cn(
+              "text-[0.8125rem] leading-5 text-muted-foreground sm:hidden",
+              !compact && "hidden",
+            )}
+          >
+            <span className="font-medium text-foreground">Optional analytics cookies</span>, off
+            unless you accept.{" "}
+            <Link
+              to="/privacy-policy"
+              hash="cookies"
+              className="text-foreground underline underline-offset-4"
+            >
+              Privacy Policy
+            </Link>
+            <span aria-hidden="true"> · </span>
+            <button
+              type="button"
+              aria-expanded={false}
+              onClick={() => setDetails(true)}
+              className="inline-block min-h-6 font-medium text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              Manage preferences
+            </button>
+          </p>
+          <p
+            className={cn(
+              "mt-2 text-sm leading-6 text-muted-foreground",
+              compact && "hidden sm:block",
+            )}
+          >
             We'd like to use Google Analytics cookies to understand which pages are useful. They are
             optional and stay off unless you accept. You can change your choice at any time from
             "Cookie settings" in the footer.{" "}
@@ -122,7 +164,7 @@ export function CookieConsent() {
               type="button"
               aria-expanded={false}
               onClick={() => setDetails(true)}
-              className="min-h-12 px-2 text-sm font-medium text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="hidden min-h-12 px-2 sm:inline-flex sm:items-center text-sm font-medium text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Manage preferences
             </button>
@@ -131,14 +173,14 @@ export function CookieConsent() {
             <button
               type="button"
               onClick={() => choose("denied")}
-              className={buttonClass("secondary", false, "px-4 sm:min-w-40")}
+              className={buttonClass("secondary", false, "min-h-11 px-4 sm:min-h-12 sm:min-w-40")}
             >
               Reject analytics
             </button>
             <button
               type="button"
               onClick={() => choose("granted")}
-              className={buttonClass("secondary", false, "px-4 sm:min-w-40")}
+              className={buttonClass("secondary", false, "min-h-11 px-4 sm:min-h-12 sm:min-w-40")}
             >
               Accept analytics
             </button>
