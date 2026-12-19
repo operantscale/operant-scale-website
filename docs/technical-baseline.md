@@ -128,13 +128,13 @@ The error ends with `Required: {"node":"24.x","npm":">=11"}` and `Actual: {...}`
 
 ### Unresolved issues
 
-| Severity                          | Issue                                                                                                                                                                                      |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Resolved                          | GHSA-mrhx-c7xc-m3w5: guard (PR #4) and zod 4.6.7 (PR #5) deployed 2026-12-18; `npm audit` 0 vulnerabilities                                                                                |
-| Addressed in PR 3 (pending merge) | `npm ci` fails on npm 10: now rejected up front with `EBADENGINE` and a Required/Actual message                                                                                            |
-| Addressed in PR 3 (pending merge) | Toolchain drift: `engines` (Node 24.x, npm >=11), `.nvmrc`, `.npmrc engine-strict=true`                                                                                                    |
-| Addressed in PR 3 (pending merge) | No CI: `.github/workflows/ci.yml` runs tsc, lint and build on PRs and pushes to `main`                                                                                                     |
-| Low                               | `nitro` pinned to a beta build                                                                                                                                                             |
-| Low                               | One lint warning (`react-refresh/only-export-components` in `primitives.tsx`)                                                                                                              |
-| Informational                     | Homepage ships about 177 kB gzipped JS (React, router, motion); worth measuring against real Core Web Vitals                                                                               |
-| Informational                     | `agency-operations-partner.vercel.app` is attached, but the project has Vercel deployment protection `all_except_custom_domains`, so that host is likely behind Vercel login. Not verified |
+| Severity                 | Issue                                                                                                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Resolved                 | GHSA-mrhx-c7xc-m3w5: guard (PR #4) and zod 4.6.7 (PR #5) deployed 2026-12-18; `npm audit` 0 vulnerabilities                                                                                |
+| Fixed (PR #6, `1ca8fe6`) | `npm ci` fails on npm 10: now rejected up front with `EBADENGINE` and a Required/Actual message                                                                                            |
+| Fixed (PR #6, `1ca8fe6`) | Toolchain drift: `engines` (Node 24.x, npm >=11), `.nvmrc`, `.npmrc engine-strict=true`                                                                                                    |
+| Fixed (PR #6, `1ca8fe6`) | No CI: `.github/workflows/ci.yml` runs tsc, lint and build on PRs and pushes to `main`                                                                                                     |
+| Low                      | `nitro` pinned to a beta build                                                                                                                                                             |
+| Low                      | One lint warning (`react-refresh/only-export-components` in `primitives.tsx`)                                                                                                              |
+| Informational            | Homepage ships about 177 kB gzipped JS (React, router, motion); worth measuring against real Core Web Vitals                                                                               |
+| Informational            | `agency-operations-partner.vercel.app` is attached, but the project has Vercel deployment protection `all_except_custom_domains`, so that host is likely behind Vercel login. Not verified |
