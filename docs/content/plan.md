@@ -1,6 +1,6 @@
 # Content plan
 
-Inventory verified against the repository on 2026-12-18 and the live site on 2026-12-19. Everything under "Proposed" is a plan, not live content, and needs owner approval before it is written or published.
+Inventory verified against the repository on 2026-12-18 and the live site on 2026-12-19 (updated after the Phase 8 release, `main` `b66f343`, live 2026-12-19). Everything under "Proposed" is a plan, not live content, and needs owner approval before it is written or published.
 
 ## Content rules (summary)
 
@@ -8,18 +8,21 @@ Specific to detailing businesses, outcome-focused, plain and honest. No pricing,
 
 ## Current inventory
 
-| Page / section        | What it says                                                                                                                                                                                                                         | Source file                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| Home: Hero            | H1 "Make it easy to find, choose and book your detailing business." Lede on presence, booking and customer management; CTA "Discuss Your Business"; three capability chips; animated text-message booking demo (sample conversation) | `home/home-hero.tsx`                    |
-| Home: About           | "More than a digital presence. A better way to run your detailing business." plus scroll-filled paragraphs                                                                                                                           | `home/home-about.tsx`                   |
-| Home: The opportunity | "Great detailing gets attention. A better experience earns the booking." Three points: Be easier to discover; Turn interest into bookings; Build stronger customer relationships                                                     | `home/home-understanding.tsx`           |
-| Home: What we do      | "The right digital systems for a stronger detailing business." The three solution areas with includes lists; each links to contact with its topic preselected                                                                        | `home/what-we-build.tsx`, `lib/site.ts` |
-| Home: Process         | "A clear process, from first call to ongoing improvement." Understand, Plan, Build, Improve                                                                                                                                          | `home/home-process.tsx`                 |
-| Home: Closing CTA     | "Ready to build a better digital experience for your detailing business?" / Let's Talk                                                                                                                                               | `primitives.tsx`                        |
-| Contact               | "Let's talk about your detailing business." Form (name, email, business, website or Instagram, topics, details), "What happens next" (3 steps), email and Instagram links                                                            | `routes/contact.tsx`                    |
-| Privacy Policy        | Who we are, data collected (incl. anti-spam), purposes, emails sent, processors (Vercel, Supabase, Resend, Google), cookies and analytics with consent controls, retention (no fixed period), requests, changes. Updated 2026-12-19  | `routes/privacy-policy.tsx`             |
-| Terms of Use          | Site use, demonstrations, no guaranteed outcomes, engagements, contact                                                                                                                                                               | `routes/terms.tsx`                      |
-| llms.txt              | Summary for AI assistants, including the Precision Toronto project                                                                                                                                                                   | `public/llms.txt`                       |
+| Page / section        | What it says                                                                                                                                                                                                                         | Source file                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| Home: Hero            | H1 "Make it easy to find, choose and book your detailing business." Lede on presence, booking and customer management; CTA "Discuss Your Business"; three capability chips; animated text-message booking demo (sample conversation) | `home/home-hero.tsx`                                      |
+| Home: About           | "More than a digital presence. A better way to run your detailing business." plus scroll-filled paragraphs                                                                                                                           | `home/home-about.tsx`                                     |
+| Home: The opportunity | "Great detailing gets attention. A better experience earns the booking." Three points: Be easier to discover; Turn interest into bookings; Build stronger customer relationships                                                     | `home/home-understanding.tsx`                             |
+| Home: What we do      | "The right digital systems for a stronger detailing business." The three solution areas with includes lists; Digital Presence and Booking link to their service pages, Marketing links to contact with its topic preselected         | `home/what-we-build.tsx`, `lib/site.ts`                   |
+| Home: FAQ             | "Questions detailing business owners ask." Nine approved Q&As (native `details`), FAQPage JSON-LD                                                                                                                                    | `home/home-faq.tsx`                                       |
+| Home: Process         | "A clear process, from first call to ongoing improvement." Understand, Plan, Build, Improve                                                                                                                                          | `home/home-process.tsx`                                   |
+| Home: Closing CTA     | "Ready to build a better digital experience for your detailing business?" / Let's Talk                                                                                                                                               | `primitives.tsx`                                          |
+| Service: Booking      | H1 "Booking, CRM and follow-up for detailing businesses". Problem, 7-step flow, what we set up (platform-dependent), tools section, fit, 6-step process, labelled examples, 6 FAQs, CTA with Booking Systems topic                   | `routes/services/booking-and-follow-up-for-detailers.tsx` |
+| Service: Website      | H1 "Website design for auto detailing businesses". Problem, what's included, booking connection, fit, 6-step process, labelled examples, 7 FAQs, CTA with Website topic                                                              | `routes/services/website-design-for-detailers.tsx`        |
+| Contact               | "Let's talk about your detailing business." Form (name, email, business, website or Instagram, topics, details), "What happens next" (3 steps), email and Instagram links                                                            | `routes/contact.tsx`                                      |
+| Privacy Policy        | Who we are, data collected (incl. anti-spam), purposes, emails sent, processors (Vercel, Supabase, Resend, Google), cookies and analytics with consent controls, retention (no fixed period), requests, changes. Updated 2026-12-19  | `routes/privacy-policy.tsx`                               |
+| Terms of Use          | Site use, demonstrations, no guaranteed outcomes, engagements, contact                                                                                                                                                               | `routes/terms.tsx`                                        |
+| llms.txt              | Summary for AI assistants, including the Precision Toronto project                                                                                                                                                                   | `public/llms.txt`                                         |
 
 Notes:
 
@@ -28,7 +31,7 @@ Notes:
 
 ## Proposed service pages (Phase 7 outlines, 2026-12-19)
 
-Status (2026-12-19, owner decisions in `docs/decisions.md`): pages 1 and 2 are **approved in positioning and structure** and are being built (PR B booking, PR C website), with minor copy refinements allowed. Their full copy is in the owner review doc: https://claude.ai/artifact/1JPtRmsNFL2mu3oeiU42jQ; where it differs from the outlines below, the review doc is newer, and the build applies the owner's Phase 8 decisions on top (see "Approved wording rules"). Pages 3 and 4 are outlines only and are not started. Keyword data: `docs/seo/keyword-map.md`. All pages use existing primitives (`Breadcrumbs`, `ButtonLink`, `ClosingCta`), `pageHead()`, `BreadcrumbList` and a `Service` schema whose text matches the page. No pricing, results, testimonials or ratings.
+Status (2026-12-19, owner decisions in `docs/decisions.md`): pages 1 and 2 are **live** (`/services/booking-and-follow-up-for-detailers`, PR #11; `/services/website-design-for-detailers`, PR #12), linked from the Services nav entry, homepage and footer. Their full copy is in the owner review doc: https://claude.ai/artifact/1JPtRmsNFL2mu3oeiU42jQ; where it differs from the outlines below, the review doc is newer, and the build applies the owner's Phase 8 decisions on top (see "Approved wording rules"). Pages 3 and 4 are outlines only and are not started. Keyword data: `docs/seo/keyword-map.md`. All pages use existing primitives (`Breadcrumbs`, `ButtonLink`, `ClosingCta`), `pageHead()`, `BreadcrumbList` and a `Service` schema whose text matches the page. No pricing, results, testimonials or ratings.
 
 ### Approved wording rules (owner, Phase 8)
 
@@ -100,13 +103,13 @@ Why four pages and not five: the original candidates "booking systems" and "CRM,
 - **CTA:** "Discuss Your Marketing" to `/contact?topic=Marketing+%26+Advertising`.
 - **Confidence:** medium.
 
-### Homepage FAQ (P1, approved, PR A)
+### Homepage FAQ (P1, live, PR #10)
 
 Restore a visible FAQ on the homepage. Answers approved in principle by the owner (Phase 8) and written to the wording rules above.
 
 ## FAQ opportunities
 
-Homepage FAQ (approved in principle, Phase 8; built in PR A):
+Homepage FAQ (approved in principle, Phase 8; live since PR #10):
 
 - Do you only work with auto detailing businesses? (Yes.)
 - Do you work with businesses outside the US? (Yes, subject to operational needs, tool availability and payment support.)
@@ -153,7 +156,7 @@ These are kept off the site until the owner confirms them:
 - The CMS or editing approach offered for new websites.
 - Any reply-time commitment for enquiries.
 - Final project agreement terms (ownership, licensing, hosting, handover detail).
-- Typical project timelines and how pricing is explained.
+- How project timelines, scope and pricing are communicated.
 - Founder photo and short bio for a compact founder section.
 - Precision Toronto project facts and client permission.
 - Search Console access or exports (indexing and query data unverified until then).
