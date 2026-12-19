@@ -7,7 +7,7 @@
 export const NAV_LINKS = [
   { label: "Home", to: "/" },
   { label: "About", to: "/", hash: "about" },
-  { label: "What We Do", to: "/", hash: "what-we-do" },
+  { label: "Services", to: "/", hash: "what-we-do" },
   { label: "How It Works", to: "/", hash: "how-it-works" },
   { label: "Contact", to: "/contact" },
 ] as const;
@@ -15,6 +15,10 @@ export const NAV_LINKS = [
 export type NavLink = (typeof NAV_LINKS)[number];
 
 export type SolutionId = "digital-presence" | "booking-operations" | "marketing-growth";
+
+/** Service pages that exist so far. Areas without one link to the contact form. */
+export type ServicePath =
+  "/services/website-design-for-detailers" | "/services/booking-and-follow-up-for-detailers";
 
 export type SolutionArea = {
   id: SolutionId;
@@ -28,6 +32,8 @@ export type SolutionArea = {
   includes: readonly string[];
   /** Value sent with the contact form when a visitor arrives from this area. */
   contactTopic: ContactTopic;
+  /** The area's service page, where one exists. */
+  servicePath?: ServicePath;
 };
 
 export const SOLUTION_AREAS: readonly SolutionArea[] = [
@@ -45,6 +51,7 @@ export const SOLUTION_AREAS: readonly SolutionArea[] = [
       "Local SEO and Google Business Profile",
     ],
     contactTopic: "Website & Online Presence",
+    servicePath: "/services/website-design-for-detailers",
   },
   {
     id: "booking-operations",
@@ -60,6 +67,7 @@ export const SOLUTION_AREAS: readonly SolutionArea[] = [
       "Missed-call text back and lead follow-up",
     ],
     contactTopic: "Booking Systems",
+    servicePath: "/services/booking-and-follow-up-for-detailers",
   },
   {
     id: "marketing-growth",

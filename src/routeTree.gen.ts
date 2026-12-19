@@ -14,6 +14,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ServicesBookingAndFollowUpForDetailersRouteImport } from './routes/services/booking-and-follow-up-for-detailers'
+import { Route as ServicesWebsiteDesignForDetailersRouteImport } from './routes/services/website-design-for-detailers'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -41,6 +42,12 @@ const ServicesBookingAndFollowUpForDetailersRoute =
     path: '/services/booking-and-follow-up-for-detailers',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ServicesWebsiteDesignForDetailersRoute =
+  ServicesWebsiteDesignForDetailersRouteImport.update({
+    id: '/services/website-design-for-detailers',
+    path: '/services/website-design-for-detailers',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -48,6 +55,7 @@ export interface FileRoutesByFullPath {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
   '/services/booking-and-follow-up-for-detailers': typeof ServicesBookingAndFollowUpForDetailersRoute
+  '/services/website-design-for-detailers': typeof ServicesWebsiteDesignForDetailersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -55,6 +63,7 @@ export interface FileRoutesByTo {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
   '/services/booking-and-follow-up-for-detailers': typeof ServicesBookingAndFollowUpForDetailersRoute
+  '/services/website-design-for-detailers': typeof ServicesWebsiteDesignForDetailersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -63,6 +72,7 @@ export interface FileRoutesById {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
   '/services/booking-and-follow-up-for-detailers': typeof ServicesBookingAndFollowUpForDetailersRoute
+  '/services/website-design-for-detailers': typeof ServicesWebsiteDesignForDetailersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -72,6 +82,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/terms'
     | '/services/booking-and-follow-up-for-detailers'
+    | '/services/website-design-for-detailers'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -79,6 +90,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/terms'
     | '/services/booking-and-follow-up-for-detailers'
+    | '/services/website-design-for-detailers'
   id:
     | '__root__'
     | '/'
@@ -86,6 +98,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/terms'
     | '/services/booking-and-follow-up-for-detailers'
+    | '/services/website-design-for-detailers'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -94,6 +107,7 @@ export interface RootRouteChildren {
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   TermsRoute: typeof TermsRoute
   ServicesBookingAndFollowUpForDetailersRoute: typeof ServicesBookingAndFollowUpForDetailersRoute
+  ServicesWebsiteDesignForDetailersRoute: typeof ServicesWebsiteDesignForDetailersRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -133,6 +147,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesBookingAndFollowUpForDetailersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services/website-design-for-detailers': {
+      id: '/services/website-design-for-detailers'
+      path: '/services/website-design-for-detailers'
+      fullPath: '/services/website-design-for-detailers'
+      preLoaderRoute: typeof ServicesWebsiteDesignForDetailersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -143,6 +164,8 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ServicesBookingAndFollowUpForDetailersRoute:
     ServicesBookingAndFollowUpForDetailersRoute,
+  ServicesWebsiteDesignForDetailersRoute:
+    ServicesWebsiteDesignForDetailersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
