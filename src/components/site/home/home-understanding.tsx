@@ -215,6 +215,7 @@ function DiscoverScene({ still }: { still: boolean }) {
   const query = "ceramic coating near me";
   return (
     <div className="space-y-3">
+      <p className="tech-label px-1">Your customer searches</p>
       <div className={`${card} flex items-center gap-3 rounded-full px-4 py-3`}>
         <Search className="size-4 shrink-0 text-muted-foreground" />
         <span className="text-[0.9375rem]">

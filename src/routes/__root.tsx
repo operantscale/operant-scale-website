@@ -144,49 +144,59 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   );
 }
 
+const NOT_FOUND_TITLE = "Page not found | OperantScale";
+
 export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#FAF9F7" },
-      { title: defaultPageTitle },
-      { name: "description", content: defaultPageDescription },
-      { name: "robots", content: "index,follow,max-image-preview:large" },
-      { property: "og:site_name", content: siteConfig.companyName },
-      { property: "og:title", content: defaultPageTitle },
-      { property: "og:description", content: defaultPageDescription },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: getCanonicalUrl("/") },
-      ...getShareImageMeta(),
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: defaultPageTitle },
-      { name: "twitter:description", content: defaultPageDescription },
-    ],
-    links: [
-      { rel: "stylesheet", href: appCss },
-      {
-        rel: "preload",
-        href: "/fonts/geist-latin.woff2",
-        as: "font",
-        type: "font/woff2",
-        crossOrigin: "anonymous",
-      },
-      { rel: "icon", href: "/favicon/favicon.svg", type: "image/svg+xml" },
-      { rel: "icon", href: "/favicon/favicon-96x96.png", type: "image/png", sizes: "96x96" },
-      { rel: "icon", href: "/favicon/favicon.ico", type: "image/x-icon" },
-      { rel: "apple-touch-icon", href: "/favicon/apple-touch-icon.png", sizes: "180x180" },
-      { rel: "manifest", href: "/favicon/site.webmanifest" },
-    ],
-    scripts: [
-      // Google Analytics is not loaded here. It loads only after the visitor
-      // accepts analytics cookies (see CookieConsent and lib/analytics.ts).
-      {
-        type: "application/ld+json",
-        children: JSON.stringify(getOrganizationSchema()),
-      },
-    ],
-  }),
+  // With no route below the root, this request is a 404: give it its own title and keep it
+  // out of search indexes. Every real page sets its own title in its route head.
+  head: ({ matches }) => {
+    const notFound = matches.length <= 1 || matches.some((m) => m.status === "notFound");
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { name: "theme-color", content: "#FAF9F7" },
+        { title: notFound ? NOT_FOUND_TITLE : defaultPageTitle },
+        { name: "description", content: defaultPageDescription },
+        {
+          name: "robots",
+          content: notFound ? "noindex,follow" : "index,follow,max-image-preview:large",
+        },
+        { property: "og:site_name", content: siteConfig.companyName },
+        { property: "og:title", content: defaultPageTitle },
+        { property: "og:description", content: defaultPageDescription },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: getCanonicalUrl("/") },
+        ...getShareImageMeta(),
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: defaultPageTitle },
+        { name: "twitter:description", content: defaultPageDescription },
+      ],
+      links: [
+        { rel: "stylesheet", href: appCss },
+        {
+          rel: "preload",
+          href: "/fonts/geist-latin.woff2",
+          as: "font",
+          type: "font/woff2",
+          crossOrigin: "anonymous",
+        },
+        { rel: "icon", href: "/favicon/favicon.svg", type: "image/svg+xml" },
+        { rel: "icon", href: "/favicon/favicon-96x96.png", type: "image/png", sizes: "96x96" },
+        { rel: "icon", href: "/favicon/favicon.ico", type: "image/x-icon" },
+        { rel: "apple-touch-icon", href: "/favicon/apple-touch-icon.png", sizes: "180x180" },
+        { rel: "manifest", href: "/favicon/site.webmanifest" },
+      ],
+      scripts: [
+        // Google Analytics is not loaded here. It loads only after the visitor
+        // accepts analytics cookies (see CookieConsent and lib/analytics.ts).
+        {
+          type: "application/ld+json",
+          children: JSON.stringify(getOrganizationSchema()),
+        },
+      ],
+    };
+  },
 
   shellComponent: RootShell,
   component: RootComponent,

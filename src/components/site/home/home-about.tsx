@@ -67,13 +67,11 @@ export function HomeAbout() {
               id="about-title"
               className="mt-6 text-[clamp(2rem,3.4vw,3rem)] leading-[1.08] font-semibold tracking-[-0.04em]"
             >
-              <span className="sr-only">
-                {LEAD} {STATEMENT}
-              </span>
-              <span aria-hidden="true" className="block text-muted-foreground/75">
+              {/* One copy of the text: the word spans read as a normal sentence. */}
+              <span className="block text-muted-foreground/75">
                 <BlurWords text={LEAD} start={120} />
-              </span>
-              <span aria-hidden="true" className="block">
+              </span>{" "}
+              <span className="block">
                 <BlurWords text={STATEMENT} start={120 + leadCount * 55} />
               </span>
             </h2>
