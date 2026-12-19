@@ -18,15 +18,15 @@ The audience is **detailing business owners and operators (B2B)**, not vehicle o
 
 ## Stack (verified from package.json)
 
-TanStack Start (React 19, SSR, file-based routing) · Vite 8 · Tailwind CSS v4 · Nitro (beta, `vercel` preset) · `motion` · `lucide-react` · `zod` 4 · Resend · Supabase (REST, server-side only) · GA4 + Vercel Analytics + Speed Insights · hosted on Vercel.
+TanStack Start (React 19, SSR, file-based routing) · Vite 8 · Tailwind CSS v4 · Nitro (beta, `vercel` preset) · `motion` · `lucide-react` · `zod` 4 · Resend · Supabase (REST, server-side only) · GA4 (consent-gated) + Vercel Analytics + Speed Insights · hosted on Vercel.
 
 ## Repository map
 
 ```
 src/routes/            pages (__root.tsx, index, contact, privacy-policy, terms); routeTree.gen.ts is generated
-src/components/site/   header, footer, logo, primitives.tsx, reveal.tsx, home/ sections
+src/components/site/   header, footer, logo, primitives.tsx, reveal.tsx, cookie-consent.tsx, home/ sections
 src/components/ui/     magic-text.tsx
-src/lib/               seo.ts, site.ts (shared content), analytics.ts, discovery.functions.ts (server fn),
+src/lib/               seo.ts, site.ts (shared content), analytics.ts, consent.ts, discovery.functions.ts (server fn),
                        email-service.ts, spam.ts, motion.ts, use-reveal-state.ts, utils.ts
 src/styles.css         brand tokens, @font-face, type utilities, animations
 public/                fonts, favicons, og-image.png, logo, robots.txt, sitemap.xml, llms.txt
@@ -63,6 +63,7 @@ Toolchain: **Node 24.x and npm 11+**, enforced by `engines` in package.json plus
 
 - Never commit `.env` or print secret values. Env var names are listed in `docs/architecture.md`.
 - Contact form data is personal data: do not send it to analytics or logs beyond what exists.
+- GA4 loads only after the visitor accepts analytics (`CookieConsent`, `lib/consent.ts`). Never add Google tags to the head or call `gtag` directly; use `trackEvent()`. Any new cookie or tracker needs the consent flow and a privacy policy update.
 - See `docs/security.md` before touching the form, Supabase or headers.
 
 ## Approval rules

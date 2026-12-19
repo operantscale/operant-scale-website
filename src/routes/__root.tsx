@@ -7,13 +7,19 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { ArrowRight } from "lucide-react";
 
 import appCss from "../styles.css?url";
-import { GOOGLE_ANALYTICS_ID, trackEvent, trackPageView } from "@/lib/analytics";
+import {
+  disableGoogleAnalytics,
+  enableGoogleAnalytics,
+  trackEvent,
+  trackPageView,
+} from "@/lib/analytics";
+import { onConsentChange, readConsent, type AnalyticsConsent } from "@/lib/consent";
 import {
   defaultPageDescription,
   defaultPageTitle,
@@ -25,6 +31,7 @@ import {
 import { ButtonLink, buttonClass, type SitePath } from "@/components/site/primitives";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
+import { CookieConsent } from "@/components/site/cookie-consent";
 
 const RECOVERY_LINKS: { to: SitePath; hash?: string; label: string; note: string }[] = [
   { to: "/", label: "Home", note: "Start from the top." },
@@ -172,16 +179,8 @@ export const Route = createRootRoute({
       { rel: "manifest", href: "/favicon/site.webmanifest" },
     ],
     scripts: [
-      {
-        src: `https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ANALYTICS_ID}`,
-        async: true,
-      },
-      {
-        children: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', '${GOOGLE_ANALYTICS_ID}', { send_page_view: false });`,
-      },
+      // Google Analytics is not loaded here. It loads only after the visitor
+      // accepts analytics cookies (see CookieConsent and lib/analytics.ts).
       {
         type: "application/ld+json",
         children: JSON.stringify(getOrganizationSchema()),
@@ -217,17 +216,32 @@ function RootComponent() {
       <Outlet />
       <Analytics />
       <SpeedInsights />
+      <CookieConsent />
     </>
   );
 }
 
 function AnalyticsTracker() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const [consent, setConsent] = useState<AnalyticsConsent | null>(null);
 
+  // Apply the stored choice on load and follow later changes (accept, reject, withdraw).
   useEffect(() => {
+    const apply = (value: AnalyticsConsent | null) => {
+      if (value === "granted") enableGoogleAnalytics();
+      else if (value === "denied") disableGoogleAnalytics();
+      setConsent(value);
+    };
+    apply(readConsent());
+    return onConsentChange(apply);
+  }, []);
+
+  // Page views go out only with consent; accepting sends the current page.
+  useEffect(() => {
+    if (consent !== "granted") return;
     const trackedPageView = trackPageView(pathname);
     if (trackedPageView && pathname === "/contact") trackEvent("contact_page_view");
-  }, [pathname]);
+  }, [pathname, consent]);
 
   useEffect(() => {
     const trackLinkedInClick = (event: MouseEvent) => {

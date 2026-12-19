@@ -1,3 +1,5 @@
+import { readConsent } from "@/lib/consent";
+
 export const GOOGLE_ANALYTICS_ID = "G-HLKG9LVVNN";
 
 type AnalyticsEventName =
@@ -16,31 +18,111 @@ declare global {
   interface Window {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
+    [key: `ga-disable-${string}`]: boolean | undefined;
   }
 }
 
 let lastTrackedPath: string | undefined;
+let scriptRequested = false;
+
+function analyticsAllowed(): boolean {
+  return typeof window !== "undefined" && readConsent() === "granted";
+}
+
+/**
+ * Load GA4 after the visitor has accepted analytics. Nothing Google-related is
+ * loaded or set before this runs. Consent Mode defaults deny every signal, then
+ * only analytics_storage is granted; no advertising signals are enabled.
+ */
+export function enableGoogleAnalytics(): void {
+  if (typeof window === "undefined") return;
+  window[`ga-disable-${GOOGLE_ANALYTICS_ID}`] = false;
+
+  if (typeof window.gtag !== "function") {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() {
+      // gtag.js reads the arguments object, not an array.
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer?.push(arguments);
+    };
+    window.gtag("consent", "default", {
+      analytics_storage: "denied",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+  }
+
+  window.gtag("consent", "update", { analytics_storage: "granted" });
+
+  if (!scriptRequested) {
+    scriptRequested = true;
+    window.gtag("js", new Date());
+    window.gtag("config", GOOGLE_ANALYTICS_ID, {
+      send_page_view: false,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ANALYTICS_ID}`;
+    document.head.appendChild(script);
+  }
+}
+
+/** Stop GA4 after the visitor rejects or withdraws, and clear its first-party cookies. */
+export function disableGoogleAnalytics(): void {
+  if (typeof window === "undefined") return;
+  window[`ga-disable-${GOOGLE_ANALYTICS_ID}`] = true;
+  if (typeof window.gtag === "function") {
+    window.gtag("consent", "update", { analytics_storage: "denied" });
+  }
+  clearGoogleAnalyticsCookies();
+  lastTrackedPath = undefined;
+}
+
+function clearGoogleAnalyticsCookies(): void {
+  const names = document.cookie
+    .split(";")
+    .map((part) => part.split("=")[0]?.trim() ?? "")
+    .filter((name) => name === "_ga" || name.startsWith("_ga_") || name === "_gid");
+  if (names.length === 0) return;
+
+  // GA sets cookies on the highest domain it can, so try each level of the hostname.
+  const labels = window.location.hostname.split(".");
+  const domains = [""];
+  for (let i = 0; i < labels.length - 1; i++) {
+    const domain = labels.slice(i).join(".");
+    domains.push(`; domain=${domain}`, `; domain=.${domain}`);
+  }
+  for (const name of names) {
+    for (const domain of domains) {
+      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain}`;
+    }
+  }
+}
 
 function sendToGoogleAnalytics(
   command: "config" | "event",
   name: string,
   parameters?: AnalyticsParameters,
-) {
-  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+): boolean {
+  if (!analyticsAllowed() || typeof window.gtag !== "function") return false;
   window.gtag(command, name, parameters);
+  return true;
 }
 
+/** Sends a page view once per path. Returns false when nothing was sent (no consent or same path). */
 export function trackPageView(pathname: string): boolean {
   if (lastTrackedPath === pathname) return false;
-  lastTrackedPath = pathname;
 
-  sendToGoogleAnalytics("event", "page_view", {
+  const sent = sendToGoogleAnalytics("event", "page_view", {
     page_location: `${window.location.origin}${pathname}`,
     page_path: pathname,
     page_title: document.title,
   });
-
-  return true;
+  if (sent) lastTrackedPath = pathname;
+  return sent;
 }
 
 export function trackEvent(name: AnalyticsEventName, parameters: AnalyticsParameters = {}): void {

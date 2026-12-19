@@ -123,4 +123,24 @@ The limiter in `src/lib/spam.ts` is an in-memory `Map` per serverless instance: 
 | 5   | Shared or edge rate limiting for the form                                                                          | Hardening                             | Yes                |
 | 6   | Move Nitro off beta when possible                                                                                  | Hardening                             | Yes (dependency)   |
 | 7   | Isolate preview env vars from production; delete the 8 older previews; redirect or remove the old vercel.app alias | Env done; deletions and alias pending | Approved (Phase 6) |
-| 8   | Review the privacy policy for Vercel Analytics, Supabase and Resend processing                                     | Hardening (content)                   | Yes (content)      |
+| 8   | ~~Review the privacy policy for Vercel Analytics, Supabase and Resend processing~~ Done 2026-12-19 (PR #7)         | Resolved                              | n/a                |
+
+## Privacy
+
+Technical facts (verified in code, 2026-12-19):
+
+- **GA4** loads only after opt-in (`CookieConsent`). Before a choice, or after Reject, no request goes to Google and no `_ga` cookie is set. Verified with Playwright against a production build: no `googletagmanager.com` request or `_ga*` cookie before acceptance; after acceptance `consent default` (denied) → `consent update` (analytics only) → `config` → `page_view`; after withdrawal `ga-disable` is set, the cookies are deleted and later navigation sends nothing.
+- **Consent record**: `localStorage` `os_consent`, on the device only. Contact form content never reaches analytics (only `form_success` and similar events with fixed parameters).
+- **Processors**: Vercel (hosting, server function, Web Analytics, Speed Insights), Supabase (`discovery_requests` storage), Resend (admin notification and visitor confirmation email; Resend states it stores email data in the US), Google (GA4, opt-in only).
+- **Retention**: no automatic deletion of `discovery_requests` exists. The policy says enquiries are kept only as long as needed and deleted on request, which matches current practice (manual). Resend states email and log data is kept 30 days on Free/Pro/Scale plans.
+
+Recommendation (needs owner decision, not implemented): keep enquiries that do not become clients for **12 months** after the last contact, then delete them; review monthly with a manual SQL routine or a `pg_cron` job. Twelve months covers slow sales cycles without keeping cold leads indefinitely. Once decided, publish the period in the policy.
+
+Items for jurisdiction-specific legal review (not settled here):
+
+- Whether cookieless Vercel Web Analytics and Speed Insights need prior consent under ePrivacy/PECR in the EU/EEA/UK (they read device data such as browser and screen; Vercel does not state a consent position).
+- Whether a named legal entity and postal address must be shown as controller.
+- International transfer wording (US storage at Resend; Supabase region of project `oaietorabulvhdknxpzw` not verified).
+- Retention period and any notice for enquiries.
+
+Nothing in the code or the policy claims GDPR, UK GDPR, ePrivacy, PECR or other compliance.

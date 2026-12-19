@@ -17,13 +17,13 @@ Specific to detailing businesses, outcome-focused, plain and honest. No pricing,
 | Home: Process         | "A clear process, from first call to ongoing improvement." Understand, Plan, Build, Improve                                                                                                                                          | `home/home-process.tsx`                 |
 | Home: Closing CTA     | "Ready to build a better digital experience for your detailing business?" / Let's Talk                                                                                                                                               | `primitives.tsx`                        |
 | Contact               | "Let's talk about your detailing business." Form (name, email, business, website or Instagram, topics, details), "What happens next" (3 steps), email and Instagram links                                                            | `routes/contact.tsx`                    |
-| Privacy Policy        | Form data, use, storage and retention, analytics (mentions Google Analytics), choices                                                                                                                                                | `routes/privacy-policy.tsx`             |
+| Privacy Policy        | Who we are, data collected (incl. anti-spam), purposes, emails sent, processors (Vercel, Supabase, Resend, Google), cookies and analytics with consent controls, retention (no fixed period), requests, changes. Updated 2026-12-19  | `routes/privacy-policy.tsx`             |
 | Terms of Use          | Site use, demonstrations, no guaranteed outcomes, engagements, contact                                                                                                                                                               | `routes/terms.tsx`                      |
 | llms.txt              | Summary for AI assistants, including the Precision Toronto project                                                                                                                                                                   | `public/llms.txt`                       |
 
 Notes:
 
-- The privacy policy mentions Google Analytics but not Vercel Web Analytics or Speed Insights, which also run on the site. Worth an owner review (not legal advice).
+- The privacy policy (2026-12-19) names every processor and the consent controls. It states no fixed retention period, no legal entity and no compliance claim; those wait on owner decisions and legal review (see `docs/security.md`, Privacy).
 - There is no FAQ, service page, project page, guide or blog content today.
 
 ## Proposed service pages
