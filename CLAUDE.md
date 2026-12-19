@@ -80,5 +80,8 @@ Explicit owner approval is required before: committing, pushing, merging, deploy
 - `docs/security.md` security controls and backlog
 - `docs/decisions.md` decision log
 - `docs/technical-baseline.md` verified toolchain and check results
+- `docs/growth/competitor-research.md` market data, competitors, differentiation
+- `docs/growth/90-day-roadmap.md` prioritized growth plan and PR breakdown
+- `docs/growth/measurement-baseline.md` analytics access and baseline data
 
 Update the relevant doc when a change makes it out of date.

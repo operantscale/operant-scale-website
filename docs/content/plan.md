@@ -1,6 +1,6 @@
 # Content plan
 
-Inventory verified against the repository on 2026-12-18. Everything under "Proposed" is a plan, not live content, and needs owner approval before it is written or published.
+Inventory verified against the repository on 2026-12-18 and the live site on 2026-12-19. Everything under "Proposed" is a plan, not live content, and needs owner approval before it is written or published.
 
 ## Content rules (summary)
 
@@ -24,52 +24,136 @@ Specific to detailing businesses, outcome-focused, plain and honest. No pricing,
 Notes:
 
 - The privacy policy (2026-12-19) names every processor and the consent controls. It states no fixed retention period, no legal entity and no compliance claim; those wait on owner decisions and legal review (see `docs/security.md`, Privacy).
-- There is no FAQ, service page, project page, guide or blog content today.
+- There is no FAQ, service page, project page, guide or blog content on the live site today (FAQ and two service pages in progress, Phase 8).
 
-## Proposed service pages
+## Proposed service pages (Phase 7 outlines, 2026-12-19)
 
-One page per B2B topic, using the existing design system. Each needs: answer-first intro, who it is for, problems it solves, what is included, how it works, related services, FAQ, CTA to `/contact?topic=…`. Topics and keyword status: `docs/seo/keyword-map.md`.
+Status (2026-12-19, owner decisions in `docs/decisions.md`): pages 1 and 2 are **approved in positioning and structure** and are being built (PR B booking, PR C website), with minor copy refinements allowed. Their full copy is in the owner review doc: https://claude.ai/artifact/1JPtRmsNFL2mu3oeiU42jQ; where it differs from the outlines below, the review doc is newer, and the build applies the owner's Phase 8 decisions on top (see "Approved wording rules"). Pages 3 and 4 are outlines only and are not started. Keyword data: `docs/seo/keyword-map.md`. All pages use existing primitives (`Breadcrumbs`, `ButtonLink`, `ClosingCta`), `pageHead()`, `BreadcrumbList` and a `Service` schema whose text matches the page. No pricing, results, testimonials or ratings.
 
-| Page                                               | Contact topic              | Status                               |
-| -------------------------------------------------- | -------------------------- | ------------------------------------ |
-| Website design for auto detailers                  | Website & Online Presence  | Proposed, pending keyword validation |
-| Online booking systems for detailers               | Booking Systems            | Proposed, pending keyword validation |
-| CRM, lead follow-up and missed-call recovery       | Lead Recovery & Automation | Proposed, pending keyword validation |
-| Local SEO and Google Business Profile              | SEO & Google Visibility    | Proposed, pending keyword validation |
-| Marketing and advertising for detailing businesses | Marketing & Advertising    | Proposed, pending keyword validation |
+### Approved wording rules (owner, Phase 8)
+
+- OperantScale sets up and connects appropriate third-party tools. It does not own or sell a booking or CRM platform.
+- No tool is named as implemented or officially supported. Existing setups are assessed individually, starting from the client's current tools where possible.
+- SMS, automatic replies, deposits, integrations and CRM features are described as depending on what the chosen platform supports.
+- Ownership: client-owned domains and accounts in the client's business name wherever possible; customer data stays under the client's control; code ownership, licensing, hosting and handover are set in the written project agreement; no unnecessary dependence on an agency-owned account. No further contractual detail until the agreement is reviewed.
+- Process: initial conversation, understand the business and current setup, written scope, agree the work, implement and test, handover. A written scope comes before paid work; no promise of a detailed free plan for every enquiry.
+- After launch: handover and explanation; maintenance, further development and marketing are separate unless in scope. No warranty, support period, reply time or SLA.
+- International: availability depends on operational needs, tool availability and payment support. No claim that every country or payment method is supported.
+- Websites: each proposal says whether a CMS or editing interface is included. No promise that every custom site has visual editing.
+- No timelines, tool names, excluded countries, results or guarantees.
+
+Why four pages and not five: the original candidates "booking systems" and "CRM, lead management and missed-call recovery" serve the same buyer problem (enquiries not turning into booked, returning customers) and their SERPs show the same software-vendor results, so they are one page. "Local SEO" stays separate from "website design" because its SERP is agency-led with different intent. Reviews and reactivation sit on the marketing page.
+
+### 1. Booking and follow-up for detailing businesses (P1)
+
+- **URL:** `/services/booking-and-follow-up-for-detailers`
+- **Primary:** detailing crm, auto detailing crm, detailing business software, car detailing booking system, auto detailing booking software (US estimates 10 to 50 each). **Secondary:** car detailing crm, mobile detailing crm, missed call text back (generic). **Avoid:** mobile detailing booking (consumer SERP).
+- **Intent:** commercial investigation. **Segment:** busy owner-operators and small studios handling enquiries by phone, SMS, Instagram and Facebook DMs; mobile detailers who quote per car.
+- **Unique purpose:** explains the path from first message to a confirmed, reminded and reviewed job, and how OperantScale sets this up around the tools the owner already uses (or recommends one) instead of selling another app.
+- **Title (Phase 8 draft):** Booking & CRM Setup for Detailing Businesses | OperantScale
+- **Meta description (Phase 8 draft):** We set up booking, CRM and follow-up for detailing businesses, so calls, DMs and web enquiries have a clear route to a booking. Works with your tools.
+- **H1 (Phase 8 draft):** Booking, CRM and follow-up for detailing businesses
+- **Sections:** answer-first intro (what this is, who it is for) · where enquiries get lost today (calls during a job, DMs, quotes with no follow-up, no-shows) · what we set up (booking or quote request, deposits where the owner wants them, confirmations and reminders, missed-call text back, customer and vehicle records, review request after the job) · working with your current tools (no tools named, per the Phase 8 wording rules) · mobile vs studio differences (travel time, service areas, multi-day coating jobs) · how a project runs (the six-step process) · FAQ · CTA. Deposits, missed-call text back and automatic messages are described as available where the chosen platform supports them.
+- **FAQ candidates:** Do I need new software? Can customers still message on Instagram? Can I take deposits? What happens when I miss a call? Who owns the customer data?
+- **Internal links:** homepage area 02, website page, marketing page (reactivation), contact.
+- **CTA:** "Talk about your booking setup" to `/contact?topic=Booking%20Systems`.
+- **Schema:** `Service` (provider = Organization `@id`, no `areaServed`), `BreadcrumbList`.
+- **Evidence needed:** owner confirms which tools OperantScale has hands-on experience with before any is named. Precision Toronto material is on hold (owner, Phase 8).
+- **Confidence:** medium (small volume, strong fit with prospect objections).
+
+### 2. Website design for detailing businesses (P1)
+
+- **URL:** `/services/website-design-for-detailers`
+- **Primary:** car detailing website design, auto detailing website design, detailing website design, website for detailing business (US estimates 10 to 20 each). **Secondary:** auto detailing web design, detailing website development. **Avoid as targets:** "auto detailing website", "car detailing website", "mobile detailing website" (mostly consumer SERPs, checked 2026-12-19); use them only as natural wording.
+- **Intent:** commercial. **Segment:** detailers relying on Instagram/Facebook with no site or a template site; studios selling ceramic coating, PPF and paint correction who need to explain packages.
+- **Unique purpose:** a detailing website as the place where social and Google visitors understand packages and request a booking, not a brochure.
+- **Title:** Website Design for Auto Detailing Businesses | OperantScale
+- **Meta description (Phase 8 draft):** Websites for detailing businesses that explain your services, show your work and make enquiries and bookings easy, on any phone. Built by OperantScale.
+- **H1 (Phase 8 draft):** Website design for auto detailing businesses
+- **Sections:** answer-first intro · why "just Instagram" stops working (no service pages to find on Google, price questions in DMs, no booking path) · what a detailing site needs (service and package pages, before-and-after galleries, service areas, quote or booking path, reviews pulled from real sources, fast mobile pages) · template builder vs custom (fair comparison, when a builder is enough) · what we build and what you own (ownership policy; CMS or editing interface stated per proposal) · FAQ · CTA. No project example until Precision Toronto is cleared.
+- **FAQ candidates:** Do I need a website if I'm busy from Instagram? Can I update it myself? Who owns the domain and site? Can you connect my booking tool?
+- **Internal links:** booking page, Google visibility page, homepage area 01.
+- **CTA:** "Talk about your website" to `/contact?topic=Website%20%26%20Online%20Presence`.
+- **Schema:** `Service`, `BreadcrumbList`.
+- **Confidence:** medium-high.
+
+### 3. Google visibility for detailing businesses (P2)
+
+- **URL:** `/services/google-visibility-for-detailers`
+- **Primary:** auto detailing seo (40 US). **Secondary:** car detailing seo, seo for detailers, Google Business Profile for detailers.
+- **Intent:** commercial. **Segment:** established studios and coating specialists with a site but weak Maps presence.
+- **Unique purpose:** plain explanation of how detailers get found (Business Profile, service pages per service and area, reviews, consistent business details) with honest timelines; no ranking promises.
+- **Title:** Google Business Profile & Local SEO for Auto Detailers | OperantScale
+- **H1:** Get found by people searching for the details you do.
+- **Sections:** intro · how local search works for a detailer (Maps vs organic vs AI answers) · what we do (Business Profile setup and posting, service and area pages, review requests tied to bookings, citations, Search Console setup) · what we do not promise · FAQ · CTA.
+- **CTA:** "Discuss Your Google Visibility" to `/contact?topic=SEO+%26+Google+Visibility`.
+- **Confidence:** medium-low (crowded agency SERP; page mainly serves prospects already talking to us).
+
+### 4. Marketing for detailing businesses (P2)
+
+- **URL:** `/services/marketing-for-detailers`
+- **Primary:** car detailing marketing (90 grouped US). **Secondary:** car detailing leads, auto detailing leads, google ads for car detailing, facebook ads for car detailing, detailing marketing agency.
+- **Intent:** commercial / informational mix. **Segment:** businesses with capacity to fill (new studios, off-season for mobile detailers: seasonality data in `docs/growth/competitor-research.md`).
+- **Unique purpose:** marketing that starts from the booking flow: campaign landing pages, Google and Meta ads, review generation and reactivation of past customers, measured by booked jobs.
+- **H1:** Fill your calendar with the work you want.
+- **Sections:** intro · why ads fail without follow-up · channels (Google Ads, Meta ads, campaign pages, review requests, reactivation of past customers, seasonal offers) · how we measure (booked jobs, not clicks) · FAQ · CTA.
+- **CTA:** "Discuss Your Marketing" to `/contact?topic=Marketing+%26+Advertising`.
+- **Confidence:** medium.
+
+### Homepage FAQ (P1, approved, PR A)
+
+Restore a visible FAQ on the homepage. Answers approved in principle by the owner (Phase 8) and written to the wording rules above.
 
 ## FAQ opportunities
 
-Homepage FAQ to restore (removed in the revamp), plus page-specific FAQs. Answers must be factual and approved by the owner.
+Homepage FAQ (approved in principle, Phase 8; built in PR A):
 
-- Do you only work with detailing businesses? (Yes, per positioning.)
-- Do you work with businesses outside the US? (International market.)
-- How is pricing decided? (Depends on scope, discussed directly; no figures published.)
-- Can you work with the booking or CRM tools I already use?
-- I'm just starting my detailing business. Can you help?
-- Who owns the website and data once it is built?
-- How long does a typical project take? (Needs owner input.)
-- What happens after launch? (Ties to the "Improve" step.)
+- Do you only work with auto detailing businesses? (Yes.)
+- Do you work with businesses outside the US? (Yes, subject to operational needs, tool availability and payment support.)
+- Can you work with the booking or CRM tools I already use? (Existing tools are assessed first.)
+- My business runs mostly on Instagram. Where would we start? (A booking-focused website or landing page.)
+- Who owns the website, accounts and customer data? (Ownership policy.)
+- Can I edit the website myself? (Depends on the build; the proposal states whether a CMS or editing interface is included.)
+- What happens after launch? (Handover; ongoing work separate unless in scope.)
+- How does a project start? (Six-step process; written scope before paid work.)
+- Do you guarantee bookings, leads or rankings? (No.)
+
+Not answered on the site yet (needs owner input): typical project timelines, how pricing is decided beyond "depends on scope", reply times.
 
 ## Guide and article opportunities
 
-Informational topics for detailing operators, each linking to one service page. All pending validation.
+Informational topics for detailing operators, each linking to one service page. Write only after the P1 service pages exist; one well-researched guide a month at most. Demand data where known (US monthly searches, 2026-12-19).
 
-- How to take online bookings for a mobile detailing business
+- How to take online bookings and deposits for a mobile detailing business (booking cluster; low volume, high intent)
+- Choosing booking software for a detailing business: Urable, Mobile Tech RX, QuoteIQ, Jobber and others compared factually from public information, without implying hands-on experience or support (brand terms have real volume: QuoteIQ 4,400, Urable 3,600, Mobile Tech RX 1,300)
 - What a detailing website needs to turn visitors into enquiries
-- Handling missed calls and slow replies without hiring staff
+- Handling missed calls and slow replies without hiring staff ("missed call text back" 590, generic)
 - Setting up and improving a Google Business Profile for a detailing business
-- Collecting more reviews after each detail
+- Collecting more reviews after each detail ("how to get more google reviews" 590, generic)
 - Bringing past detailing customers back (reactivation)
+- Later, lower priority: how to start a mobile detailing business (210) / car detailing business (880). Large but low-budget audience with strong incumbents.
 
 ## Project and case-study opportunities
 
-| Project                                  | Facts available                                                                                                                                                                               | Status                                                                                            |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Precision Toronto (precisiontoronto.com) | Website, online booking flow and admin dashboard for a mobile and drop-off detailing business in Ajax, Durham Region and the GTA, Canada (from `llms.txt`). No performance figures published. | Not on the site. Needs owner confirmation and client permission before publishing a project page. |
+| Project                                  | Facts available                                                                                                                                                                               | Status                                                                                                                  |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Precision Toronto (precisiontoronto.com) | Website, online booking flow and admin dashboard for a mobile and drop-off detailing business in Ajax, Durham Region and the GTA, Canada (from `llms.txt`). No performance figures published. | Owner decision (Phase 8): do not create or publish the page for now. Needs confirmed facts and client permission first. |
 
 ## Requirements and approval
 
 - Every new page: owner approves the outline, then the copy, before publish.
 - Claims must be verifiable; any number or result needs a source the owner provides.
 - Add each published page to `public/sitemap.xml`, `public/llms.txt`, internal links and `docs/seo/keyword-map.md`.
+
+## Business facts still to confirm (owner)
+
+These are kept off the site until the owner confirms them:
+
+- Which booking, CRM, payment or messaging tools have confirmed hands-on experience (none are named until then).
+- The CMS or editing approach offered for new websites.
+- Any reply-time commitment for enquiries.
+- Final project agreement terms (ownership, licensing, hosting, handover detail).
+- Typical project timelines and how pricing is explained.
+- Founder photo and short bio for a compact founder section.
+- Precision Toronto project facts and client permission.
+- Search Console access or exports (indexing and query data unverified until then).

@@ -7,6 +7,7 @@ import { HomeAbout } from "@/components/site/home/home-about";
 import { HomeUnderstanding } from "@/components/site/home/home-understanding";
 import { WhatWeBuild } from "@/components/site/home/what-we-build";
 import { HomeProcess } from "@/components/site/home/home-process";
+import { HOME_FAQS, HomeFaq } from "@/components/site/home/home-faq";
 import {
   ORGANIZATION_ID,
   WEBSITE_ID,
@@ -35,6 +36,17 @@ export const Route = createFileRoute("/")({
         inLanguage: "en",
         publisher: { "@id": ORGANIZATION_ID },
       }),
+      // Mirrors the visible FAQ section word for word. Not expected to earn a rich result.
+      jsonLd({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "@id": `${getCanonicalUrl("/")}#faq`,
+        mainEntity: HOME_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      }),
     ],
   }),
   component: HomePage,
@@ -50,6 +62,7 @@ function HomePage() {
         <HomeUnderstanding />
         <WhatWeBuild />
         <HomeProcess />
+        <HomeFaq />
         <ClosingCta location="home_final" />
       </main>
       <SiteFooter />
